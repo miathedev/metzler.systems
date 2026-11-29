@@ -19,7 +19,8 @@ Infrastructure as Code meiner Website: https://metzler.systems
 
 ## Architektur
 
-Build- und Deploy-Pfad von GitHub ueber ghcr.io in den Cluster, Request-Flow vom Browser ueber Traefik zu den Apps. Ergaenzend im Cluster: Kyverno-Policies, NetworkPolicies (default-deny im Namespace website, Egress von metric und load nur DNS + K8s-API, load zusaetzlich auf die website-Pods als k6-Ziel) und Traefik-RateLimits auf /api/load/ und den /api/metrics-Endpunkten (state, history, stream).
+Build- und Deploy-Pfad von GitHub ueber ghcr.io in den Cluster, Request-Flow vom Browser ueber Traefik zu den Apps.
+Ergaenzend im Cluster: Kyverno-Policies, VPA-Controller (ns vpa, siehe [Autoscaling](#autoscaling-hpa--vpa--cluster-autoscaler) unten), NetworkPolicies (default-deny im Namespace website, Egress von metric und load nur DNS + K8s-API, load zusaetzlich auf die website-Pods als k6-Ziel) und Traefik-RateLimits auf /api/load/ und den /api/metrics-Endpunkten (state, history, stream).
 
 ```mermaid
 flowchart TB
@@ -35,13 +36,14 @@ flowchart TB
     subgraph CL["Kubernetes-Cluster: Infomaniak Public Cloud Schweiz"]
         FLUX["Flux: GitRepository main (Poll 1 min) + Kustomization<br/>path flux/cluster/infomaniak, prune, Reconcile alle 10 min"]
         subgraph PLAT["Plattform-Services"]
-            KYV["Kyverno (ns kyverno) + ValidatingPolicy<br/>Admission-Webhook redundant"]
+            KYV["Kyverno (ns kyverno) + ValidatingPolicies<br/>Admission-Webhook redundant"]
             CM["cert-manager (ns cert-manager)<br/>ClusterIssuer letsencrypt-prod + staging"]
             TR["Traefik (ns traefik) DaemonSet + LoadBalancer<br/>IngressClass traefik"]
             MS["metrics-server (ns kube-system)<br/>stellt metrics.k8s.io bereit"]
+            VPA["VPA-Controller (ns vpa)<br/>CRs in ns website: website Initial, metric/load Off"]
         end
         subgraph NSW["Namespace website"]
-            WEB["website: nginx-unprivileged, statische Hugo-Site<br/>HPA 1 bis 10 bei 80 Prozent CPU/RAM"]
+            WEB["website: nginx-unprivileged, statische Hugo-Site<br/>HPA 2 bis 10 bei 80 Prozent CPU/RAM"]
             MET["metric: FastAPI, read-only metrics.k8s.io<br/>RAM-Ringbuffer 30 min + SSE-Stream"]
             LD["load: FastAPI<br/>POST /api/load/ startet 5-min k6-Job, 409 bei aktivem Run"]
             K6["batch/v1-Job k6 (Image grafana/k6, Docker Hub)<br/>Last-Run gegen die website"]
@@ -60,6 +62,7 @@ flowchart TB
     FLUX --> CM
     FLUX --> TR
     FLUX --> MS
+    FLUX --> VPA
     FLUX --> WEB
     FLUX --> MET
     FLUX --> LD
@@ -75,6 +78,46 @@ flowchart TB
     TR -->|"/api/metrics"| MET
     TR -->|"/api/load"| LD
     TR -.->|"SSE /api/metrics/stream"| BROWSER
+```
+
+### Autoscaling: HPA + VPA + Cluster Autoscaler
+
+Bei steigender Last skalieren drei Ebenen hoch: Replica-Anzahl (laufende Kopien der Website), Pod-Requests (pro Kopie reservierte CPU/RAM), Node-Anzahl (virtuelle Server beim Provider).
+Der HPA erhoeht die Replica-Anzahl der Website auf 2 bis 10 bei 80 Prozent CPU/RAM.
+Jeder neu angelegte Website-Pod bekommt seine Requests vom VPA-Admission-Webhook (updateMode `Initial`, laufende Pods werden nicht evictet, metric und load stehen auf `Off` und liefern nur Empfehlungen).
+Passen die Pods ressourcentechnisch nicht mehr auf die vorhandenen Nodes, bleibt ein Pod pending und der provider-seitige Cluster Autoscaler von Infomaniak baut ueber die Instance-Pools einen Worker-Node hinzu.
+Beim Drain schuetzt die PDB (minAvailable 1, nur voluntary disruptions). Beim Scheduling verteilt topologySpread die Pods best effort auf die Nodes (ScheduleAnyway).
+
+Guardrails gegen Skalierungs-Loops:
+
+- `maxAllowed` der Website-VPA bleibt unter der Allocatable der kleinsten Autoscaler-Nodes (a1-ram2: 940m CPU), sonst baut der CA Nodes, auf denen die neuen Pods nie passen
+- `Initial` statt `Recreate`/`Auto` beim VPA: `Recreate`/`Auto` evicten Pods und aendern die Requests, gegen die der HPA die Utilization misst. Kyverno erzwingt `Off`/`Initial` und ns website (`validatingpolicy-vpa.yaml`), weil der VPA-Updater clusterweites pods/eviction hat
+- behavior-Block im HPA: scaleDown erst nach 600 s Stabilisierung und hoechstens 50 Prozent der Pods pro Minute, gegen Flapping an der 80-Prozent-Schwelle
+
+```mermaid
+flowchart TB
+    subgraph NSW["Namespace website"]
+        WEB["website Deployment<br/>HPA 2 bis 10 + PDB minAvailable 1<br/>topologySpread hostname maxSkew 1"]
+        MET["metric Deployment<br/>1 Replica, prozesslokaler State"]
+        LD["load Deployment<br/>1 Replica, Single-Run-Lock"]
+    end
+    MS["metrics-server (ns kube-system)<br/>metrics.k8s.io"]
+    HPA["HPA website<br/>CPU/RAM je 80 Prozent"]
+    VPAC["VPA-Controller (ns vpa)<br/>Recommender + Updater, Admission-Webhook nur fuer ns website (namespaceSelector)"]
+    VPACR["VPA-Objekte (ns website)<br/>website Initial mit maxAllowed 500m CPU / 512Mi<br/>metric und load Off (nur Empfehlungen)"]
+    POOLS["Cluster Autoscaler (provider-seitig, Infomaniak)<br/>Autoscaler-Instance-Pools (Flavor a1-ram2-disk20-perf1)<br/>permanenter Pool (Flavor a2-ram4-disk50-perf1)"]
+    NODES["Worker-Nodes<br/>scale up/down je nach Pod-Requests"]
+
+    MS -->|"Metriken"| HPA
+    MS -->|"Metriken"| VPAC
+    HPA -->|"skaliert Replicas 2 bis 10"| WEB
+    VPAC -->|"Empfehlungen"| VPACR
+    VPACR -->|"targetRef"| WEB
+    VPACR -->|"targetRef"| MET
+    VPACR -->|"targetRef"| LD
+    VPAC -.->|"Initial: Requests bei Pod-Neuanlage, kein Evict"| WEB
+    WEB -.->|"Pod pending: Insufficient cpu"| POOLS
+    POOLS --> NODES
 ```
 
 ## Quickstart: lokaler Test-Stack
