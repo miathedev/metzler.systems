@@ -53,7 +53,10 @@
   // dev/run-tests.sh bzw. dem CI-lint-Job.
   "ruff.enable": true,
   "yaml.schemas": {
-    "kubernetes": ["charts/**/*.yaml", "flux/**/*.yaml"],
+    // k8s-Schema nur fuer Manifeste (templates/ + flux/), nicht fuer
+    // values.yaml — das ist kein K8s-Manifest und wuerde Schema-Fehler melden
+    "kubernetes": ["charts/*/templates/**/*.yaml", "flux/**/*.yaml"],
+    "https://json.schemastore.org/chart.json": ["charts/*/Chart.yaml"],
     "https://raw.githubusercontent.com/SchemaStore/schemastore/master/src/schemas/json/github-workflow.json": ".github/workflows/*.yml",
     "https://raw.githubusercontent.com/SchemaStore/schemastore/master/src/schemas/json/renovate.json": "renovate.json"
   }
