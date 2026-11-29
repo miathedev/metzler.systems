@@ -13,6 +13,8 @@ metadata:
   annotations:
     "helm.sh/hook": test
 spec:
+  # Nur wget auf den Service, kein K8s-API-Zugriff — default-SA-Token nicht mounten
+  automountServiceAccountToken: false
   containers:
     - name: wget
       # renovate: datasource=docker depName=busybox (Digest-Pin via renovate.json)

@@ -23,7 +23,9 @@ serviceAccount:
   # Specifies whether a service account should be created
   create: false
   # Automatically mount a ServiceAccount's API credentials?
-  automount: true
+  # false: nginx braucht keinen K8s-API-Zugriff (default-SA hat kein RBAC,
+  # NetPol-Egress der website ist auf DNS beschraenkt)
+  automount: false
   # Annotations to add to the service account
   # annotations:
 

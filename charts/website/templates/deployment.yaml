@@ -29,6 +29,9 @@ spec:
         {{- toYaml . | nindent 8 }}
       {{- end }}
       serviceAccountName: {{ include "website.serviceAccountName" . }}
+      # Kein Token mounten: nginx serviert nur statische Files, ein default-SA-Token
+      # waere ohne RBAC und dank NetPol (Egress nur DNS) nicht nutzbar
+      automountServiceAccountToken: {{ .Values.serviceAccount.automount }}
       securityContext:
         {{- toYaml .Values.podSecurityContext | nindent 8 }}
       containers:
