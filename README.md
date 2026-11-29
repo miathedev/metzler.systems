@@ -31,7 +31,7 @@ lokal: dev/setup.sh (kind), gleiche Charts, gleiche Ingress-Pfade
 
 ### Uebersicht als Diagramm
 
-Build- und Deploy-Pfad von GitHub ueber ghcr.io in den Cluster, Request-Flow vom Browser ueber Traefik zu den Apps. Ergaenzend im Cluster: Kyverno-Policies, NetworkPolicies (default-deny im Namespace website, Egress von metric und load nur DNS + K8s-API) und Traefik-RateLimits auf /api/load/ und /api/metrics/.
+Build- und Deploy-Pfad von GitHub ueber ghcr.io in den Cluster, Request-Flow vom Browser ueber Traefik zu den Apps. Ergaenzend im Cluster: Kyverno-Policies, NetworkPolicies (default-deny im Namespace website, Egress von metric und load nur DNS + K8s-API, load zusaetzlich auf die website-Pods als k6-Ziel) und Traefik-RateLimits auf /api/load/ und den /api/metrics-Endpunkten (state, history, stream).
 
 ```mermaid
 flowchart TB
