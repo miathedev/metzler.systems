@@ -29,6 +29,66 @@ Flux deployt deklarativ aus diesem Repo, CI baut die Images und pusht sie nach g
 lokal: dev/setup.sh (kind), gleiche Charts, gleiche Ingress-Pfade
 ```
 
+### Uebersicht als Diagramm
+
+Build- und Deploy-Pfad von GitHub ueber ghcr.io in den Cluster, Request-Flow vom Browser ueber Traefik zu den Apps. Ergaenzend im Cluster: Kyverno-Policies, NetworkPolicies (default-deny im Namespace website, Egress von metric und load nur DNS + K8s-API) und Traefik-RateLimits auf /api/load/ und /api/metrics/.
+
+```mermaid
+flowchart TB
+    subgraph GH["GitHub-Repo miathedev/metzler.systems"]
+        SRC["site/ apps/ charts/ flux/ dev/"]
+        CI["GitHub Actions: website.yml metric.yml load.yml<br/>website: shellcheck, apps: ruff + pytest + helm lint/template<br/>alle: Trivy-Scan, buildx-Push, bump-tag"]
+        GHCR["ghcr.io/miathedev/metzler.systems<br/>Images website metric load, Tags sha-Short-SHA + latest auf main"]
+        SRC --> CI
+        CI --> GHCR
+        CI -.->|"bump-tag commit<br/>aktualisiert den Chart-Tag"| SRC
+    end
+
+    subgraph CL["Kubernetes-Cluster: Infomaniak Public Cloud Schweiz"]
+        FLUX["Flux: GitRepository main (Poll 1 min) + Kustomization<br/>path flux/cluster/infomaniak, prune, Reconcile alle 10 min"]
+        subgraph PLAT["Plattform-Services"]
+            KYV["Kyverno (ns kyverno) + ValidatingPolicy<br/>Admission-Webhook redundant"]
+            CM["cert-manager (ns cert-manager)<br/>ClusterIssuer letsencrypt-prod + staging"]
+            TR["Traefik (ns traefik) DaemonSet + LoadBalancer<br/>IngressClass traefik"]
+            MS["metrics-server (ns kube-system)<br/>stellt metrics.k8s.io bereit"]
+        end
+        subgraph NSW["Namespace website"]
+            WEB["website: nginx-unprivileged, statische Hugo-Site<br/>HPA 1 bis 10 bei 80 Prozent CPU/RAM"]
+            MET["metric: FastAPI, read-only metrics.k8s.io<br/>RAM-Ringbuffer 30 min + SSE-Stream"]
+            LD["load: FastAPI<br/>POST /api/load/ startet 5-min k6-Job, 409 bei aktivem Run"]
+            K6["batch/v1-Job k6 (Image grafana/k6, Docker Hub)<br/>Last-Run gegen die website"]
+        end
+    end
+
+    subgraph DEV["Lokaler Test-Stack"]
+        KIND["dev/setup.sh: kind-Cluster + gleiche Charts<br/>mkcert-CA, metzler.systems auf 127.0.0.1"]
+    end
+
+    BROWSER["Browser"]
+
+    SRC -.->|"dev/setup.sh"| KIND
+    GH -.->|"GitRepository: pull main"| FLUX
+    FLUX -->|"HelmReleases deployen"| KYV
+    FLUX --> CM
+    FLUX --> TR
+    FLUX --> MS
+    FLUX --> WEB
+    FLUX --> MET
+    FLUX --> LD
+    GHCR -.->|"kubelet Image-Pull"| WEB
+    GHCR -.-> MET
+    GHCR -.-> LD
+    CM -.->|"TLS-Zertifikate als Ingress-Secrets"| TR
+    MET -->|"liest metrics.k8s.io"| MS
+    LD -->|"erstellt Job"| K6
+    K6 -->|"HTTP-Last"| WEB
+    BROWSER -->|"https://metzler.systems"| TR
+    TR -->|"/"| WEB
+    TR -->|"/api/metrics"| MET
+    TR -->|"/api/load"| LD
+    TR -.->|"SSE /api/metrics/stream"| BROWSER
+```
+
 ## Quickstart: lokaler Test-Stack
 
 Voraussetzungen: docker, kind, helm, kubectl, curl, sha256sum, git, ss (prüft setup.sh selbst) und einmalig sudo
