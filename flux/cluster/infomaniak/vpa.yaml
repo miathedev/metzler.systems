@@ -1,0 +1,66 @@
+# vpa.yaml: Namespace vpa + VerticalPodAutoscaler-Objekte fuer die Apps in ns website.
+# Das Namespace-Dokument steht zuerst: Flux applied Namespaces vor HelmReleases —
+# ohne ns vpa kann die HelmRelease vertical-pod-autoscaler (releases.yaml) nicht
+# angelegt werden. Die VPA-CRs schlagen bis dahin mit "ensure CRDs are installed
+# first" fehl (ns website und die CRDs kommen ebenfalls per Flux) und werden
+# retried, sobald alles registriert ist.
+# website: Initial — Requests werden nur bei Pod-Neuanlage gesetzt (Admission-
+# Webhook), kein Evict. Recreate/Auto wuerden mit dem HPA auf CPU/RAM kollidieren
+# (VPA aendert die Requests, gegen die der HPA die Utilization misst). maxAllowed
+# bleibt unter der Allocatable der kleinsten Autoscaler-Nodes (a1-ram2: 940m CPU),
+# sonst waere der Pod dort nicht schedulable und der provider-CA wuerde sinnlos
+# weitere Nodes skalieren. metric/load: Off — bewusst 1 Replica mit prozesslokalem
+# State (RAM-Ringbuffer bzw. Single-Run-Lock); Off liefert nur Empfehlungen
+# (kubectl describe vpa <name>).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: vpa
+  labels:
+    name: vpa
+---
+apiVersion: autoscaling.k8s.io/v1
+kind: VerticalPodAutoscaler
+metadata:
+  name: website
+  namespace: website
+spec:
+  targetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: website
+  updatePolicy:
+    # Recreate/Auto evicten Pods und kollidieren mit dem HPA — Initial nicht
+    updateMode: Initial
+  resourcePolicy:
+    containerPolicies:
+      - containerName: "*"
+        maxAllowed:
+          cpu: 500m
+          memory: 512Mi
+---
+apiVersion: autoscaling.k8s.io/v1
+kind: VerticalPodAutoscaler
+metadata:
+  name: metric
+  namespace: website
+spec:
+  targetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: metric
+  updatePolicy:
+    updateMode: "Off"
+---
+apiVersion: autoscaling.k8s.io/v1
+kind: VerticalPodAutoscaler
+metadata:
+  name: load
+  namespace: website
+spec:
+  targetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: load
+  updatePolicy:
+    updateMode: "Off"

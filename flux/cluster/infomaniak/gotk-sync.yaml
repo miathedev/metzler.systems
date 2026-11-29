@@ -72,3 +72,9 @@ spec:
       kind: HelmRelease
       name: load
       namespace: website
+
+    # VPA-Controller (autoscaling.k8s.io-CRDs) — siehe releases.yaml und vpa.yaml
+    - apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      name: vertical-pod-autoscaler
+      namespace: vpa

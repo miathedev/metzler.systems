@@ -316,3 +316,84 @@ spec:
   upgrade:
     remediation:
       retries: 3
+---
+# ---------------------------------------------------------------------------
+# Vertical Pod Autoscaler (Controller). Wird von Infomaniak NICHT mitgeliefert
+# (live geprueft: keine autoscaling.k8s.io-CRDs im Cluster) — ohne diesen
+# Controller sind VerticalPodAutoscaler-Objekte wirkungslos (siehe vpa.yaml).
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: vertical-pod-autoscaler
+  namespace: vpa
+spec:
+  interval: 30m0s
+  dependsOn:
+    # Recommender liest metrics.k8s.io — ohne metrics-server keine Empfehlungen
+    - name: metrics-server
+      namespace: kube-system
+    # certManager-Issuer/Certificate brauchen die cert-manager-CRDs
+    - name: cert-manager
+      namespace: cert-manager
+  chart:
+    spec:
+      chart: vertical-pod-autoscaler
+      version: "0.17.0"
+      sourceRef:
+        kind: HelmRepository
+        name: autoscaler
+        namespace: flux-system
+      interval: 1m0s
+  values:
+    admissionController:
+      # cert-manager ist im Cluster — statt certGen-Hook-Job (tag-gepinntes Image,
+      # ClusterRole patcht mutatingwebhookconfigurations clusterweit) automatische
+      # Zert-Rotation via cert-manager
+      certGen:
+        enabled: false
+      certManager:
+        enabled: true
+        createSelfSignedIssuer:
+          enabled: true
+      mutatingWebhookConfiguration:
+        # Webhook nur fuer ns website — VPA mutiert ausschliesslich unsere Apps
+        namespaceSelector:
+          matchExpressions:
+            - key: kubernetes.io/metadata.name
+              operator: In
+              values:
+                - website
+        # explizit pinnen: Ignore schuetzt Pod-Creates, falls der Webhook mal
+        # ausfaellt (Fail wuerde inkl. HPA-Scale-up blockieren)
+        failurePolicy: Ignore
+      resources:
+        requests:
+          cpu: 50m
+          memory: 128Mi
+        limits:
+          cpu: 500m
+          memory: 512Mi
+    recommender:
+      resources:
+        requests:
+          cpu: 50m
+          memory: 128Mi
+        limits:
+          cpu: 500m
+          memory: 512Mi
+    updater:
+      resources:
+        requests:
+          cpu: 50m
+          memory: 64Mi
+        limits:
+          cpu: 200m
+          memory: 256Mi
+  install:
+    # kein createNamespace: das Namespace-Dokument in vpa.yaml regelt die
+    # Reihenfolge (Flux applied Namespaces vor HelmReleases) und alleinige Ownership
+    remediation:
+      retries: 3
+  upgrade:
+    remediation:
+      retries: 3
