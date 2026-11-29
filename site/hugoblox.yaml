@@ -1,8 +1,9 @@
 build:
-  hugo_version: '0.162.0'
+  hugo_version: '0.170.1'
 deploy:
   # Deployment target: github-pages, netlify, vercel, cloudflare, or none
-  host: 'github-pages'
+  # none: Deploy laeuft nicht ueber HugoBlox, sondern CI-Image + Flux (siehe README)
+  host: 'none'
 template:
   id: "dev-portfolio"
   name: "Developer Portfolio"
