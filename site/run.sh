@@ -8,10 +8,6 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-# Das VS-Code-Extension-Verzeichnis leakt ein inkompatibles libstdc++ in
-# LD_LIBRARY_PATH, dadurch crasht das hugo-Binary mit GLIBCXX-Fehlern.
-# Deshalb mit sauberem Library-Pfad starten.
-unset LD_LIBRARY_PATH
 # Niemals zulassen, dass fremde Env-Vars die konfigurierte baseURL ueberschreiben.
 unset HUGO_BASEURL HUGO_ENV
 

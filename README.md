@@ -19,18 +19,6 @@ Infrastructure as Code meiner Website: https://metzler.systems
 
 ## Architektur
 
-```text
-Browser
-  -> Traefik (Ingress + TLS via cert-manager, letsencrypt-prod)
-       -> website   /               nginx, statische Hugo-Site
-       -> metric    /api/metrics   FastAPI, read-only metrics.k8s.io + SSE-Stream
-       -> load      /api/load      FastAPI, k6-Run als batch/v1-Job (Single-State, 409 bei aktivem Run)
-Flux deployt deklarativ aus diesem Repo, CI baut die Images und pusht sie nach ghcr.io
-lokal: dev/setup.sh (kind), gleiche Charts, gleiche Ingress-Pfade
-```
-
-### Uebersicht als Diagramm
-
 Build- und Deploy-Pfad von GitHub ueber ghcr.io in den Cluster, Request-Flow vom Browser ueber Traefik zu den Apps. Ergaenzend im Cluster: Kyverno-Policies, NetworkPolicies (default-deny im Namespace website, Egress von metric und load nur DNS + K8s-API, load zusaetzlich auf die website-Pods als k6-Ziel) und Traefik-RateLimits auf /api/load/ und den /api/metrics-Endpunkten (state, history, stream).
 
 ```mermaid
@@ -120,18 +108,6 @@ alle lokalen Checks. Neue Checks in `pre-commit.sh` als `check_<name>()`
 definieren und in der `CHECKS`-Liste registrieren. Einzelne Checks
 ueberspringen: `SKIP=gitleaks git commit ...`
 
-Aktuelle Checks:
-* `pre-commit`: gitleaks-Scan der gestageten Aenderungen (wird beim ersten
-  Lauf automatisch als gepinnte Version nach `.bin/` installiert)
-* `typography`: Text-Inhalte (`site/content/`, `site/data/`, `site/config/`,
-  READMEs) enthalten keine Semikola und keine Nicht-ASCII-Zeichen, ausser
-  Buchstaben mit Diakritika und `§` in Gesetzeszitaten. Code-Fences in
-  Markdown sind ausgenommen (dort sind z.B. Shell-Semikola legitim).
-  Auslassen mit `SKIP=typography git commit ...`
-* `helm`: lint + template aller lokalen Charts (prod-Defaults und dev-values,
-  falls vorhanden), braucht helm im PATH. Auslassen mit `SKIP=helm git commit ...`
-* `commit-msg`: Commit-Style (siehe unten)
-
 ## Commit-Style
 
 `<Topic>: <beschreibung>`, z.B. `Fix: kyverno admission ...` oder
@@ -142,4 +118,4 @@ und Ziffern, optional mit Scope in Klammern. Merge-, `fixup!`- und
 
 ## VSCode
 
-Geteilte Workspace-Dateien liegen in `.vscode/`: Extension-Empfehlungen, Settings, Tasks und Debug-Konfigs fuer die FastAPI-Apps. Alles andere unter `.vscode/` bleibt lokal und ist gitignored. Nuetzliche Tasks: alle Tests (`dev/run-tests.sh`), kind-Stack starten/stoppen, App-Image neu bauen und deployen. Das integrierte Terminal startet ohne `LD_LIBRARY_PATH`, damit hugo dort nicht crasht.
+Geteilte Workspace-Dateien liegen in `.vscode/`: Extension-Empfehlungen, Settings, Tasks und Debug-Konfigs fuer die FastAPI-Apps. Alles andere unter `.vscode/` bleibt lokal und ist gitignored. Nuetzliche Tasks: alle Tests (`dev/run-tests.sh`), kind-Stack starten/stoppen, App-Image neu bauen und deployen.

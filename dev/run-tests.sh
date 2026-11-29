@@ -118,12 +118,10 @@ suite_hugo() {
     echo "  hugo oder site/node_modules fehlt — Suite uebersprungen"
     return 2
   fi
-  # LD_LIBRARY_PATH wird entfernt, weil die VSCode-Extension darueber eigene
-  # Libs injiziert, mit denen hugo sofort crasht; node_modules/.bin liefert
-  # die Tailwind-CLI fuer den Build.
+  # node_modules/.bin liefert die Tailwind-CLI fuer den Build.
   (
     cd "$DEV_REPO_ROOT/site" &&
-    env -u LD_LIBRARY_PATH PATH="$PWD/node_modules/.bin:$PATH" hugo --minify >/dev/null
+    PATH="$PWD/node_modules/.bin:$PATH" hugo --minify >/dev/null
   )
 }
 
