@@ -1,0 +1,46 @@
+# VPA-Objekte fuer die Website-Deployments (updateMode Initial nur beim ersten, danach Off).
+apiVersion: autoscaling.k8s.io/v1
+kind: VerticalPodAutoscaler
+metadata:
+  name: website
+  namespace: website
+spec:
+  targetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: website
+  updatePolicy:
+    # Recreate/Auto evicten Pods und kollidieren mit dem HPA — Initial nicht
+    updateMode: Initial
+  resourcePolicy:
+    containerPolicies:
+      - containerName: "*"
+        maxAllowed:
+          cpu: 500m
+          memory: 512Mi
+---
+apiVersion: autoscaling.k8s.io/v1
+kind: VerticalPodAutoscaler
+metadata:
+  name: metric
+  namespace: website
+spec:
+  targetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: metric
+  updatePolicy:
+    updateMode: "Off"
+---
+apiVersion: autoscaling.k8s.io/v1
+kind: VerticalPodAutoscaler
+metadata:
+  name: load
+  namespace: website
+spec:
+  targetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: load
+  updatePolicy:
+    updateMode: "Off"

@@ -320,7 +320,7 @@ spec:
 # ---------------------------------------------------------------------------
 # Vertical Pod Autoscaler (Controller). Wird von Infomaniak NICHT mitgeliefert
 # (live geprueft: keine autoscaling.k8s.io-CRDs im Cluster) — ohne diesen
-# Controller sind VerticalPodAutoscaler-Objekte wirkungslos (siehe vpa.yaml).
+# Controller sind VerticalPodAutoscaler-Objekte wirkungslos (siehe flux/cluster/vpa-objects/vpa.yaml).
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
