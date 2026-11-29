@@ -7,3 +7,8 @@
 # automatisch verwaltete kube-root-ca.crt sind ausgenommen.
 configMapImmutable:
   enabled: true
+
+# ValidatingPolicy: VerticalPodAutoscaler-CRs nur in ns website (VPA-Updater hat
+# clusterweites pods/eviction — Eviction-DoS ueber fremde VPA-CRs verhindern).
+vpaRestrict:
+  enabled: true

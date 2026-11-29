@@ -1,0 +1,33 @@
+# validatingpolicy-vpa.yaml: VerticalPodAutoscaler-CRs nur im Namespace website.
+# Der VPA-Updater hat clusterweites pods/eviction — jede Principal, die sonstwo
+# ein VPA mit Recreate/Auto anlegen darf, koennte damit clusterweit Pods evicten.
+{{- if .Values.vpaRestrict.enabled }}
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: {{ include "kyverno-policies.fullname" . }}-vpa-ns-website
+  labels:
+    {{- include "kyverno-policies.labels" . | nindent 4 }}
+spec:
+  # Live-CRD (Kyverno 1.20, Helm-Chart 3.10.0, storage v1beta1): Enforce geht
+  # ueber validationActions: [Deny], failurePolicy: Fail (failureAction/
+  # background existieren in diesem Schema nicht)
+  failurePolicy: Fail
+  validationActions:
+    - Deny
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ["autoscaling.k8s.io"]
+        apiVersions: ["v1"]
+        resources: ["verticalpodautoscalers"]
+        operations: ["CREATE", "UPDATE"]
+  validations:
+    - expression: "object.metadata.namespace == 'website'"
+      message: "VerticalPodAutoscaler sind nur im Namespace website erlaubt (Eviction-Schutz, siehe VPA-Updater-RBAC)."
+    # Defense in Depth: selbst in ns website keine evictenden Modi — der
+    # VPA-Updater hat clusterweites pods/eviction
+    # updatePolicy muss explizit gesetzt sein: ohne updatePolicy greift der
+    # VPA-Default Auto (evictend) — die Klausel ohne has() waere eine Luecke
+    - expression: "has(object.spec.updatePolicy) && object.spec.updatePolicy.updateMode in ['Off', 'Initial']"
+      message: "updateMode muss explizit Off oder Initial sein (Auto/Recreate evicten Pods, Eviction-Schutz)."
+{{- end }}
