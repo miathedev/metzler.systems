@@ -104,12 +104,24 @@ readinessProbe:
 autoscaling:
   enabled: true
   # minReplicas 2: mit nur einem Pod schuetzt die PDB (minAvailable 1) nichts,
-  # blockiert aber den Drain des letzten Nodes — erst ab 2 Replicas auf
-  # verschiedenen Nodes (topologySpread) ueberlebt die Site einen Node-Ausfall
+  # blockiert aber den Drain des letzten Nodes — erst ab 2 Replicas ueberlebt
+  # die Site einen Node-Ausfall. topologySpread ist weich (best effort, live
+  # landen beide Pods durchaus auf einem Node), ein harter Node-Ausfall ist
+  # damit nicht garantiert abgedeckt.
   minReplicas: 2
   maxReplicas: 10 # Nach automatischem Last-Test angehoben, damit die Skalierung als Stufe im Live-Graphen sichtbar wird.
   targetCPUUtilizationPercentage: 80
   targetMemoryUtilizationPercentage: 80
+  # Gegen Flapping an der 80-Prozent-Schwelle (live beobachtet: 2->3->4->2 beim
+  # k6-Lauf): scaleDown erst nach 10 min Stabilisierung, max 50 Prozent der Pods
+  # pro Minute runterskalieren
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: 600
+      policies:
+        - type: Percent
+          value: 50
+          periodSeconds: 60
 # PodDisruptionBudget (templates/pdb.yaml): beim Node-Drain/Scale-down mindestens
 # ein Pod verfuegbar halten. Wirkt nur bei voluntary disruptions (Drain, Eviction,
 # Autoscaler-Scale-down) — gegen harten Node-Ausfall schuetzt nur minReplicas 2
