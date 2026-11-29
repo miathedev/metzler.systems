@@ -42,6 +42,8 @@ FROM nginx/nginx-unprivileged:1.30-alpine@sha256:0c53a1f2890c3526bfd201440f0fd39
 
 USER root
 RUN apk upgrade --no-cache
+# server_tokens off: keine Versionsnummer im Server-Header / auf Fehlerseiten
+COPY nginx/server_tokens.conf /etc/nginx/conf.d/server_tokens.conf
 
 USER nginx
 COPY --from=build /src/public/ /usr/share/nginx/html/
