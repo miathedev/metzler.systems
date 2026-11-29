@@ -103,10 +103,28 @@ readinessProbe:
 #This section is for setting up autoscaling more information can be found here: https://kubernetes.io/docs/concepts/workloads/autoscaling/
 autoscaling:
   enabled: true
-  minReplicas: 1
+  # minReplicas 2: mit nur einem Pod schuetzt die PDB (minAvailable 1) nichts,
+  # blockiert aber den Drain des letzten Nodes — erst ab 2 Replicas auf
+  # verschiedenen Nodes (topologySpread) ueberlebt die Site einen Node-Ausfall
+  minReplicas: 2
   maxReplicas: 10 # Nach automatischem Last-Test angehoben, damit die Skalierung als Stufe im Live-Graphen sichtbar wird.
   targetCPUUtilizationPercentage: 80
   targetMemoryUtilizationPercentage: 80
+# PodDisruptionBudget (templates/pdb.yaml): beim Node-Drain/Scale-down mindestens
+# ein Pod verfuegbar halten. Wirkt nur bei voluntary disruptions (Drain, Eviction,
+# Autoscaler-Scale-down) — gegen harten Node-Ausfall schuetzt nur minReplicas 2
+# plus topologySpread.
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+# topologySpreadConstraints (templates/deployment.yaml): Replicas moeglichst auf
+# Nodes verteilen. Weich (ScheduleAnyway): bei maxReplicas 10 und AutScaler-
+# Nodepool wuerde ein hartes DoNotSchedule Pods pending lassen.
+topologySpread:
+  enabled: true
+  maxSkew: 1
+  topologyKey: kubernetes.io/hostname
+  whenUnsatisfiable: ScheduleAnyway
 # Additional volumes on the output Deployment definition.
 volumes: []
 # - name: foo

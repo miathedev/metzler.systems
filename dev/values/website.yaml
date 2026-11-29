@@ -12,3 +12,7 @@ ingress:
   # explizit auf null setzen (sonst bleibt letsencrypt-prod aus values.yaml stehen).
   annotations:
     cert-manager.io/cluster-issuer: null
+# kind hat einen Node: das PDB wuerde dort den Drain des letzten Pods
+# blockieren, ohne etwas zu schuetzen — im Dev deaktiviert.
+podDisruptionBudget:
+  enabled: false

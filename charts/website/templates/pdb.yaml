@@ -1,0 +1,16 @@
+# pdb.yaml: PodDisruptionBudget der website — beim Node-Drain/Scale-down
+# mindestens minAvailable Pods stehen lassen, damit nicht alle Replicas
+# gleichzeitig evicted werden.
+{{- if .Values.podDisruptionBudget.enabled }}
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ include "website.fullname" . }}
+  labels:
+    {{- include "website.labels" . | nindent 4 }}
+spec:
+  minAvailable: {{ .Values.podDisruptionBudget.minAvailable }}
+  selector:
+    matchLabels:
+      {{- include "website.selectorLabels" . | nindent 6 }}
+{{- end }}
