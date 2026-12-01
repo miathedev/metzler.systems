@@ -56,8 +56,7 @@ spec:
 ---
 # Pro geschuetztem Pfad ein eigener Exact-Ingress mit StripPrefix + RateLimit
 # (Werte siehe ingress.rateLimitPaths in values.yaml). Exact gewinnt gegen den
-# Prefix oben — /state, /history und /stream sind so pro Client-IP gedrosselt,
-# /health bleibt frei.
+# Prefix oben — /state ist so pro Client-IP gedrosselt, /health bleibt frei.
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:

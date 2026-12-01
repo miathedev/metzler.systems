@@ -1,13 +1,13 @@
-"""K8s-Zugriff: Client-Init, Quantity-Parsing und collect_state().
+"""K8s-Zugriff: Client-Init und collect_pods().
 
-collect_state() ist die teuerste Operation des Dienstes (~30 ms pro Tick:
-K8s-HTTP-Calls + JSON-Parsing der python-client-Lib) und wird deshalb nur vom
-Producer-Prozess in realtime.py aufgerufen — nie aus dem Server-Event-Loop.
+collect_pods() listet die Pods des Namespace (Label-Selector POD_SELECTOR) —
+ein einzelner API-Call pro Request, direkt aus dem Endpoint gerufen (kein
+Cache noetig, der Pfad ist per Traefik-RateLimit gedeckelt).
 """
 
 from datetime import UTC, datetime
 
-from config import NAMESPACE, log
+from config import NAMESPACE, POD_SELECTOR, log
 from kubernetes import client, config
 
 try:
@@ -20,52 +20,11 @@ except config.ConfigException:
         pass
 
 core = client.CoreV1Api()
-apps_api = client.AppsV1Api()
-custom = client.CustomObjectsApi()
 
 
-def pod_metrics() -> list[dict]:
-    raw = custom.list_namespaced_custom_object(
-        "metrics.k8s.io", "v1beta1", NAMESPACE, "pods"
-    )
-    return [
-        {
-            "namespace": i["metadata"]["namespace"],
-            "name": i["metadata"]["name"],
-            "containers": [
-                {"cpu": c["usage"]["cpu"], "memory": c["usage"]["memory"]}
-                for c in i["containers"]
-            ],
-        }
-        for i in raw["items"]
-    ]
-
-
-def parse_quantity(s: str, suffixes: dict[str, int], plain_mult: int = 1) -> int:
-    """K8s-Quantity ('250m', '512Mi', '2') in die Basiseinheit umrechnen.
-
-    Suffixe werden in Dict-Reihenfolge geprueft (binaer vor dezimal, z. B.
-    'Ki' vor 'K'); eine reine Zahl wird mit plain_mult multipliziert.
-    """
-    for suffix, mult in suffixes.items():
-        if s.endswith(suffix):
-            return int(float(s[: -len(suffix)]) * mult)
-    return int(float(s) * plain_mult)
-
-
-def cpu_to_nano(s: str) -> int:
-    """CPU-Quantity ('296384584n', '250m', '2') in Nanocores."""
-    return parse_quantity(s, {"n": 1, "u": 1_000, "m": 1_000_000},
-                          plain_mult=1_000_000_000)
-
-
-def mem_to_bytes(s: str) -> int:
-    """Memory-Quantity ('6408628Ki', '1Gi', '512Mi') in Bytes."""
-    return parse_quantity(s, {"Ki": 1024, "Mi": 1024**2, "Gi": 1024**3,
-                              "K": 1_000, "M": 1_000**2, "G": 1_000**3})
-
-
-def pod_info(p, metrics_map: dict) -> dict:
+def pod_meta(p) -> dict:
+    """Metadaten + Kern-Status eines Pods. Bewusst keine Usage-Metriken —
+    metrics.k8s.io wird nicht abgefragt (siehe charts/metric/templates/rbac.yaml)."""
     phase = p.status.phase or "Unknown"
     reason = p.status.reason
     for cs in p.status.container_statuses or []:
@@ -78,65 +37,35 @@ def pod_info(p, metrics_map: dict) -> dict:
         state = "entering"
     else:
         state = "running"
-    usage = metrics_map.get((p.metadata.namespace, p.metadata.name), {})
+    created = p.metadata.creation_timestamp
+    # Bewusst ohne node/pod-ip: der Endpunkt ist oeffentlich, interne Topologie
+    # (Node-Name, Pod-IP) soll nicht preisgegeben werden.
     return {
         "uid": p.metadata.uid,
         "name": p.metadata.name,
+        "namespace": p.metadata.namespace,
+        "labels": p.metadata.labels or {},
+        "created": created.isoformat() if created else None,
         "phase": phase,
         "reason": reason,
         "state": state,
-        "cpu_nano": usage.get("cpu_nano"),
-        "mem_bytes": usage.get("mem_bytes"),
     }
 
 
-def collect_state(verbose: bool = True) -> dict:
-    """Snapshot des Namespace: pro Deployment eine Track pro Replica, Pods
-    nach Alter sortiert.
+def collect_pods() -> dict:
+    """Snapshot der Pods (Label-Selector POD_SELECTOR), nach Alter sortiert.
 
-    Fehler an einzelnen K8s-Calls werden geloggt und fuehren zu einem
-    Teil-Resultat (bzw. "error"-Feld), nie zu einem 500. verbose=False fuer
-    den Sampler (sonst 1 Logzeile pro Sample)."""
-    out: dict = {"time": datetime.now(UTC).isoformat(), "stations": []}
-    metrics_map: dict[tuple[str, str], dict] = {}
+    Fehler am K8s-Call werden geloggt und als "error"-Feld geliefert, nie als
+    500 — keine internen Fehlerdetails oeffentlich ausliefern (der Endpoint
+    haengt am Netz), Details stehen im Pod-Log."""
+    out: dict = {"time": datetime.now(UTC).isoformat(), "pods": []}
     try:
-        for pm in pod_metrics():
-            metrics_map[(pm["namespace"], pm["name"])] = {
-                "cpu_nano": sum(cpu_to_nano(c["cpu"]) for c in pm["containers"]),
-                "mem_bytes": sum(mem_to_bytes(c["memory"]) for c in pm["containers"]),
-            }
-    except Exception as e:  # noqa: BLE001 - K8s-Client wirft ApiException, URLError, ...; Endpoint darf nie 500 liefern
-        # metrics.k8s.io nicht verfügbar (z.B. metrics-server noch nicht Ready):
-        # State ohne CPU/Mem ausliefern statt den ganzen Endpoint mit 500.
-        log(f"metrics API unavailable ({e}), cpu/mem omitted")
-
-    try:
-        stations = []
-        for d in sorted(
-            apps_api.list_namespaced_deployment(NAMESPACE).items,
-            key=lambda d: d.metadata.name,
-        ):
-            ns = d.metadata.namespace
-            sel = d.spec.selector.match_labels or {}
-            label_selector = ",".join(f"{k}={v}" for k, v in sel.items())
-            pods = core.list_namespaced_pod(ns, label_selector=label_selector).items
-            pods.sort(key=lambda p: p.metadata.creation_timestamp
-                     or datetime.min.replace(tzinfo=UTC))
-            replicas = d.spec.replicas or 0
-            tracks = []
-            for i in range(max(replicas, len(pods))):
-                pod = pods[i] if i < len(pods) else None
-                tracks.append({"index": i, "pod": pod_info(pod, metrics_map) if pod else None})
-            stations.append({"uid": d.metadata.uid, "namespace": ns, "name": d.metadata.name,
-                             "tracks": tracks})
-        out["stations"] = stations
-        running = sum(1 for s in stations for t in s["tracks"]
-                      if t["pod"] and t["pod"]["state"] == "running")
-        if verbose:
-            log(f"yard state: {len(stations)} deployments, {running} running pods")
-    except Exception as e:  # noqa: BLE001 - siehe oben: Teil-Resultat statt 500
-        log(f"state collection failed: {e}")
-        # Keine internen Fehlerdetails oeffentlich ausliefern (der Endpoint
-        # haengt am Netz) — generischer Marker, Details stehen im Pod-Log.
-        out["error"] = "state collection failed"
+        pods = core.list_namespaced_pod(
+            NAMESPACE, label_selector=POD_SELECTOR).items
+        pods.sort(key=lambda p: p.metadata.creation_timestamp
+                  or datetime.min.replace(tzinfo=UTC))
+        out["pods"] = [pod_meta(p) for p in pods]
+    except Exception as e:  # noqa: BLE001 - K8s-Client wirft ApiException, URLError, ...
+        log(f"pod collection failed: {e}")
+        out["error"] = "pod collection failed"
     return out

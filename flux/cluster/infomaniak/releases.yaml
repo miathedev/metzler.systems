@@ -215,8 +215,7 @@ spec:
       namespace: traefik
     - name: cluster-issuers
       namespace: cert-manager
-    - name: metrics-server
-      namespace: kube-system
+    # metrics-server nicht mehr noetig: die App liest nur noch pods (rbac.yaml)
   chart:
     spec:
       chart: charts/metric

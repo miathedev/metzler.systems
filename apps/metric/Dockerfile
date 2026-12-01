@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# Dockerfile: Image fuer den Metrics-API (SSE-Livestream eigener K8s-Metriken) — python:3.14-slim per sha256-Digest
+# Dockerfile: Image fuer die Metrics-API (Pod-Metadaten der website) — python:3.14-slim per sha256-Digest
 # gepinnt, non-root (USER 101), PYTHONDONTWRITEBYTECODE (readOnlyRootFilesystem).
 
 # Base-Image-Tag ist floating — ein rebuild holt gefixte OS-Pakete aus dem Repo.
@@ -14,7 +14,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 # --chmod=0644: lokale Checkouts mit restriktivem umask (Datei 600) duerfen
 # das Image nicht brechen — USER 101 muss die Dateien lesen koennen.
-# app/ als Ganzes: main.py + Module (config, k8s, sample, buffer, realtime).
+# app/ als Ganzes: main.py + Module (config, k8s).
 COPY --chmod=0644 app/ .
 
 USER 101

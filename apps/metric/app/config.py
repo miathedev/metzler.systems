@@ -1,33 +1,17 @@
-"""Zentrale Konfiguration: Env-Variablen (geclamped) + Logging + Konstanten."""
+"""Zentrale Konfiguration: Env-Variablen + Logging."""
 
 import os
 from datetime import UTC, datetime
 
-# Nur Metriken dieses Namespace veröffentlichen. Im Deployment via
-# Downward-API injiziert (POD_NAMESPACE, siehe charts/metric/templates/
-# deployment.yaml) — ein hartkodierter Wert wuerde in einem anderen
-# Release-Namespace falsch liegen.
+# Nur diesen Namespace auslesen. Im Deployment via Downward-API injiziert
+# (POD_NAMESPACE, siehe charts/metric/templates/deployment.yaml) — ein
+# hartkodierter Wert wuerde in einem anderen Release-Namespace falsch liegen.
 NAMESPACE = os.environ.get("POD_NAMESPACE", "") or "website"
 
-
-def _env_float(name: str, default: float, lo: float, hi: float) -> float:
-    try:
-        v = float(os.environ.get(name, "") or default)
-    except ValueError:
-        v = default
-    return min(hi, max(lo, v))
-
-
-SAMPLE_HZ = _env_float("METRIC_SAMPLE_HZ", 10.0, 1.0, 30.0)
-# Retention clamp 240 min (statt 1440): zusammen mit MAX_SAMPLES_CAP bleibt der
-# RAM-Ringbuffer klein gegen das Container-Limit — 1440 min x 30 Hz waeren
-# ~2,6 Mio Samples (~500 MB) und wuerden den Pod OOM-killen. Baseline des
-# Prozesses (uvicorn + forkserver + Producer) liegt bei ~183 MiB, das Limit
-# steht in charts/metric/values.yaml resources.
-RETENTION_MIN = int(_env_float("METRIC_RETENTION_MINUTES", 30.0, 1.0, 240.0))
-# Harter Cap fuer die Buffer-Groesse, unabhaengig von den Env-Werten
-# (~200k Samples a ~150-300 B = ~30-60 MB RAM).
-MAX_SAMPLES_CAP = 200_000
+# Nur diese Pods ausliefern (Label-Selector, leer = alle). Default: nur die
+# website — load/metric sind Infrastruktur, keine Show-Content.
+POD_SELECTOR = os.environ.get("METRIC_POD_SELECTOR", "") \
+    or "app.kubernetes.io/name=website"
 
 
 def log(msg: str) -> None:

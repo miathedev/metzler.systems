@@ -27,7 +27,7 @@ spec:
         {{- toYaml . | nindent 8 }}
       {{- end }}
       serviceAccountName: {{ include "metric.serviceAccountName" . }}
-      # Token wird gebraucht: die App liest pods/deployments/metrics.k8s.io
+      # Token wird gebraucht: die App listet Pods im eigenen Namespace
       # (siehe templates/rbac.yaml). Konsistent zum load-Chart pod-level gesetzt.
       automountServiceAccountToken: {{ .Values.serviceAccount.automount }}
       securityContext:

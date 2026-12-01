@@ -2,8 +2,7 @@
 # This is a YAML-formatted file.
 # Declare variables to be passed into your templates.
 
-# Bewusst 1 und kein HPA: RAM-Ringbuffer + SSE-Subscriber sind prozesslokal
-# (realtime.py) — bei >1 Replica wuerden die Streams auseinanderlaufen.
+# Bewusst 1 und kein HPA: zustandsloser Dienst, eine Replica genuegt.
 replicaCount: 1
 # This sets the container image more information can be found here: https://kubernetes.io/docs/concepts/containers/images/
 image:
@@ -26,13 +25,10 @@ fullnameOverride: ""
 # (nur Logging/URL-Generierung, strippt NICHT selbst), das eigentliche Stripping
 # macht die StripPrefix-Middleware aus templates/middleware.yaml.
 rootPath: /api/metrics
-# Realtime-Sampling: der Pod sampled metrics.k8s.io mit METRIC_SAMPLE_HZ (1-30/s,
-# "30fps"-Streaming per SSE /stream), haelt die Samples METRIC_RETENTION_MINUTES
-# lang in einem RAM-Ringbuffer (serviert per /history) und pusht sie live an
-# /stream-Clients. Env wird 1:1 als name/value-Liste ins Deployment gerendert.
+# Pod-Selector: nur diese Pods liefert /state aus (leer = alle Pods im
+# Namespace). Env wird 1:1 als name/value-Liste ins Deployment gerendert.
 env:
-  METRIC_SAMPLE_HZ: "10"
-  METRIC_RETENTION_MINUTES: "30"
+  METRIC_POD_SELECTOR: "app.kubernetes.io/name=website"
 #This section builds out the service account more information can be found here: https://kubernetes.io/docs/concepts/security/service-accounts/
 serviceAccount:
   # Specifies whether a service account should be created
@@ -82,43 +78,30 @@ ingress:
         - path: /api/metrics
           pathType: Prefix
   # Pro Exact-Pfad zusaetzliche Ingresses mit StripPrefix + RateLimit
-  # (templates/ingress.yaml + middleware.yaml): /state fragt live die
-  # K8s-API ab (~30 ms pro Call), /history serviert den RAM-Dump, /stream
-  # haelt eine SSE-Verbindung. Ohne Limit waere das oeffentlich hammerbar.
-  # /health bleibt ueber den Prefix oben ungedrosselt (Probes, Smoke-Test).
-  # Frontend-Poll-Fallback auf /state: alle 3 s -> 30/60s reicht.
+  # (templates/ingress.yaml + middleware.yaml): /state fragt live die K8s-API
+  # ab (pods list) — ohne Limit waere das oeffentlich hammerbar. /health bleibt
+  # ueber den Prefix oben ungedrosselt (Probes, Smoke-Test).
   rateLimitPaths:
     - path: /api/metrics/state
       average: 30
       burst: 30
-      period: 60s
-    - path: /api/metrics/history
-      average: 10
-      burst: 10
-      period: 60s
-    - path: /api/metrics/stream
-      average: 5
-      burst: 5
       period: 60s
   tls:
     - secretName: metric-tls
       hosts:
         - metzler.systems
 resources:
-  # 10 Samples/s gegen die K8s-API plus SSE-Broadcast brauchen etwas mehr als
-  # 100m CPU. RAM: Baseline ~183 MiB (uvicorn + Python 3.14 forkserver, der
-  # __main__ preloadet, + Producer-Child) — 128Mi hat den Pod OOM-killed.
-  # Plus RAM-Ringbuffer (Default 10 Hz * 30 min = 18000 Samples a ~150 B ~3 MB,
-  # hart gedeckelt via MAX_SAMPLES_CAP auf ~60 MB) -> 384Mi Limit mit Reserve.
+  # Baseline uvicorn + Python ~183 MiB — ohne Producer/Ringbuffer/SSE reichen
+  # 256Mi mit Reserve. requests == limits fuer QoS Guaranteed.
   limits:
-    cpu: 250m
-    memory: 512Mi
+    cpu: 100m
+    memory: 256Mi
   requests:
-    cpu: 250m
-    memory: 512Mi
+    cpu: 100m
+    memory: 256Mi
 # This is to setup the liveness and readiness probes more information can be found here: https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/
 # Probes zeigen auf /health (ohne K8s-API-Abhängigkeit), nicht auf
-# /state — sonst wird der Pod NotReady, sobald metrics.k8s.io hakt.
+# /state — sonst wird der Pod NotReady, sobald die K8s-API ausfällt.
 livenessProbe:
   httpGet:
     path: /health

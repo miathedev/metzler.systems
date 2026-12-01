@@ -8,5 +8,3 @@ import main  # noqa: F401
 
 main.api_health
 main.api_state
-main.api_history
-main.api_stream

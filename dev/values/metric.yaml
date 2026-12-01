@@ -20,22 +20,9 @@ ingress:
       average: 100
       burst: 100
       period: 60s
-    - path: /api/metrics/history
-      average: 100
-      burst: 100
-      period: 60s
-    - path: /api/metrics/stream
-      average: 20
-      burst: 20
-      period: 60s
-# Realtime-Demo lokal: volle 30 Hz ("30fps") statt prod-Default 10 Hz.
-env:
-  METRIC_SAMPLE_HZ: "30"
-  METRIC_RETENTION_MINUTES: "30"
 resources:
-  # Lokal hoeher als prod (128Mi): python+uvicorn kommt in kind sonst an das
-  # Limit und wird OOM-killed (exit 137). 30 Hz Sampling + RAM-Ringbuffer
-  # (30 min * 30 Hz = 54000 Samples) brauchen etwas CPU und RAM.
+  # Lokal hoeher als prod: python+uvicorn kommt in kind sonst an das
+  # Limit und wird OOM-killed (exit 137).
   limits:
     cpu: 1000m
     memory: 256Mi

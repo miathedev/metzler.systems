@@ -1,6 +1,6 @@
-# Strikt namespaced: die App liest nur im eigenen Namespace (website)
-# Pods, Deployments und metrics.k8s.io-Podmetriken. Bewusst keine
-# ClusterRole — Node-Metriken (cluster-scoped) werden nicht veröffentlicht.
+# Strikt namespaced: die App listet nur Pods im eigenen Namespace (website)
+# fuer /state (k8s.py ruft nur list_namespaced_pod). Bewusst keine ClusterRole
+# und kein metrics.k8s.io — reine Pod-Metadaten, keine Usage-Metriken.
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
@@ -10,13 +10,7 @@ metadata:
 rules:
   - apiGroups: [""]
     resources: ["pods"]
-    verbs: ["get", "list", "watch"]
-  - apiGroups: ["apps"]
-    resources: ["deployments"]
-    verbs: ["get", "list", "watch"]
-  - apiGroups: ["metrics.k8s.io"]
-    resources: ["pods"]
-    verbs: ["get", "list", "watch"]
+    verbs: ["list"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
