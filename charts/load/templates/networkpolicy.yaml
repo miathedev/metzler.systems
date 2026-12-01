@@ -89,4 +89,21 @@ spec:
       ports:
         - port: 8080
           protocol: TCP
+---
+# Image-Warmer (DaemonSet aus templates/warmer.yaml): nach dem Image-Pull
+# (laeuft Node-seitig, nicht ueber das Pod-Netz) braucht der Pod kein Netz
+# mehr — deny-all. Ohne diese Policy waere der Warmer-Pod komplett unrestricted
+# (kein instance-Label, daher greift keine der Policies oben).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "load.fullname" . }}-image-warmer
+  labels:
+    {{- include "load.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: load
+      app.kubernetes.io/component: image-warmer
+  policyTypes: ["Ingress", "Egress"]
 {{- end }}

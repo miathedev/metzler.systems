@@ -1,0 +1,63 @@
+# warmer.yaml: k6-Image-Warmer als DaemonSet — haelt das k6-Image auf jedem
+# Node gecached, damit die sporadischen k6-Run-Jobs (apps/load, batch/v1-Jobs)
+# in Sekunden starten statt Minuten zu pullen (Docker-Hub-Rate-Limit /
+# kalte Nodes / Image-GC).
+{{- if .Values.warmer.enabled }}
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: {{ include "load.fullname" . }}-image-warmer
+  labels:
+    {{- include "load.labels" . | nindent 4 }}
+    app.kubernetes.io/component: image-warmer
+    app.kubernetes.io/part-of: metzler.systems
+    metzler.systems/purpose: image-cache
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: load
+      app.kubernetes.io/component: image-warmer
+  updateStrategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: load
+        app.kubernetes.io/component: image-warmer
+        app.kubernetes.io/part-of: metzler.systems
+    spec:
+      # Waermer braucht keinerlei K8s-API-Zugriff — Token nicht mounten.
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 5
+      securityContext:
+        # K6_UID aus apps/load/app/k8s.py — identischer User wie die Run-Job-Pods.
+        runAsNonRoot: true
+        runAsUser: 12345
+        runAsGroup: 12345
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: warmer
+          # Referenz auf values.k6.image (keine Kopie): Renovate bumpt den
+          # Digest-Pin in values.yaml, der Waermer zieht automatisch mit.
+          image: {{ .Values.k6.image | quote }}
+          # sleep statt k6 run: einziger Zweck ist der Pull + LRU-Anker.
+          # 24h statt "infinity": laeuft auf jedem Base-Image (busybox/coreutils),
+          # danach startet der Container einfach neu (ohne erneuten Pull).
+          command: ["sleep", "86400"]
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            {{- toYaml .Values.warmer.resources | nindent 12 }}
+      # Kein NodeSelector/Tolerations: Waermer soll auf JEDEN Node, auch neue.
+      # Label-Hygiene: component=image-warmer statt load-run — apps/load findet
+      # Run-Jobs ueber component=load-run, der Waermer-Pod darf in list_runs()
+      # nicht auftauchen. Ohne instance-Label greift auch keine der beiden
+      # NetworkPolicies aus templates/networkpolicy.yaml.
+{{- end }}

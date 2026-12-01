@@ -52,6 +52,20 @@ k6:
     limits:
       cpu: 1000m
       memory: 512Mi
+# k6-Image-Warmer (templates/warmer.yaml): DaemonSet, der das k6-Image auf jedem
+# Node gecached haelt, damit die sporadischen k6-Run-Jobs in Sekunden starten
+# statt Minuten zu pullen (Docker-Hub-Rate-Limit / kalte Nodes / Image-GC).
+# Das Image wird im Template als Referenz auf values.k6.image gerendert (keine
+# Kopie) — Renovate bumpt den Digest-Pin dort, der Waermer zieht automatisch mit.
+warmer:
+  enabled: true
+  resources:
+    requests:
+      cpu: 5m
+      memory: 16Mi
+    limits:
+      cpu: 50m
+      memory: 32Mi
 #This section builds out the service account more information can be found here: https://kubernetes.io/docs/concepts/security/service-accounts/
 serviceAccount:
   # Die load-App erstellt/liest nur batch/jobs im eigenen Namespace (rbac.yaml).
