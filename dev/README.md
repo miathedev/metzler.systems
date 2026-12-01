@@ -14,9 +14,7 @@ Einmalig fragt das Skript nach dem sudo-Passwort: fuer den `/etc/hosts`-Eintrag 
 
 - https://metzler.systems/ (website, inkl. Live-Metrics-Konsole auf der Startseite — dort auch der Load-Test-Button)
 - https://metzler.systems/api/metrics/health (metric)
-- https://metzler.systems/api/metrics/state (Snapshot: Pods/Deployments + metrics.k8s.io, dank lokalem metrics-server)
-- https://metzler.systems/api/metrics/stream (SSE-Realtime-Stream, lokal 30 Hz via `METRIC_SAMPLE_HZ=30` in `dev/values/metric.yaml`; `curl -N` zeigt hello/history/sample-Events)
-- https://metzler.systems/api/metrics/history?seconds=60 (RAM-Ringbuffer, 30 min Retention)
+- https://metzler.systems/api/metrics/state (Snapshot: Pod-Metadaten der website als JSON)
 - https://metzler.systems/api/load/status (load; `POST /api/load/` startet einen 5-min-k6-Run als Kubernetes-Job gegen die website — 409, solange einer läuft)
 
 Load-Test lokal: jeder menschliche Browser-Visit startet automatisch einen k6-Auto-Run (90 s @ 500 rps, source=visitor), der Button in der Live-Metrics-Konsole den vollen 5-min-Run, oder

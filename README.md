@@ -8,8 +8,8 @@ Infrastructure as Code meiner Website: https://metzler.systems
 
 ## Was in diesem Repo lebt
 
-- `site/`: statische Hugo-Website (HugoBlox Developer Portfolio) mit Live-Metrics-Konsole auf der Startseite (SSE-Stream eigener Kubernetes-Metriken, gerendert mit ECharts)
-- `apps/metric/`: Metrics-API (FastAPI). Sampled metrics.k8s.io, haelt einen RAM-Ringbuffer und pusht live per SSE an die Konsole
+- `site/`: statische Hugo-Website (HugoBlox Developer Portfolio) mit Live-Metrics-Konsole auf der Startseite (pollt Pod-Metadaten per `/api/metrics/state`, gerendert mit ECharts)
+- `apps/metric/`: Metrics-API (FastAPI). Liefert Pod-Metadaten der website unter `/api/metrics/state`
 - `apps/load/`: Load-Service (FastAPI). Startet k6 als batch/v1-Job gegen die Website, damit der HPA-Skalierungsschritt als Stufe im Live-Graphen sichtbar wird
 - `charts/`: Helm-Charts fuer website, metric und load
 - `flux/cluster/infomaniak/`: GitOps-Deploy (Flux) auf die Infomaniak Public Cloud in der Schweiz
@@ -20,7 +20,7 @@ Infrastructure as Code meiner Website: https://metzler.systems
 ## Architektur
 
 Build- und Deploy-Pfad von GitHub ueber ghcr.io in den Cluster, Request-Flow vom Browser ueber Traefik zu den Apps.
-Ergaenzend im Cluster: Kyverno-Policies, VPA-Controller (ns vpa, siehe [Autoscaling](#autoscaling-hpa--vpa--cluster-autoscaler) unten), NetworkPolicies (default-deny im Namespace website, Egress von metric und load nur DNS + K8s-API, load zusaetzlich auf die website-Pods als k6-Ziel) und Traefik-RateLimits auf /api/load/ und den /api/metrics-Endpunkten (state, history, stream).
+Ergaenzend im Cluster: Kyverno-Policies, VPA-Controller (ns vpa, siehe [Autoscaling](#autoscaling-hpa--vpa--cluster-autoscaler) unten), NetworkPolicies (default-deny im Namespace website, Egress von metric und load nur DNS + K8s-API, load zusaetzlich auf die website-Pods als k6-Ziel) und Traefik-RateLimits auf /api/load/ und dem /api/metrics-Endpunkt (state).
 
 ```mermaid
 flowchart TB
@@ -39,12 +39,12 @@ flowchart TB
             KYV["Kyverno (ns kyverno) + ValidatingPolicies<br/>Admission-Webhook redundant"]
             CM["cert-manager (ns cert-manager)<br/>ClusterIssuer letsencrypt-prod + staging"]
             TR["Traefik (ns traefik) DaemonSet + LoadBalancer<br/>IngressClass traefik"]
-            MS["metrics-server (ns kube-system)<br/>stellt metrics.k8s.io bereit"]
+            MS["metrics-server (ns kube-system)<br/>kubectl top + VPA-Recommender"]
             VPA["VPA-Controller (ns vpa)<br/>CRs in ns website: website Initial, metric/load Off"]
         end
         subgraph NSW["Namespace website"]
             WEB["website: nginx-unprivileged, statische Hugo-Site<br/>HPA 2 bis 10 bei 80 Prozent CPU/RAM"]
-            MET["metric: FastAPI, read-only metrics.k8s.io<br/>RAM-Ringbuffer 30 min + SSE-Stream"]
+            MET["metric: FastAPI<br/>Pod-Metadaten per /api/metrics/state"]
             LD["load: FastAPI<br/>POST /api/load/ startet 5-min k6-Job, 409 bei aktivem Run"]
             K6["batch/v1-Job k6 (Image grafana/k6, Docker Hub)<br/>Last-Run gegen die website"]
         end
@@ -70,14 +70,13 @@ flowchart TB
     GHCR -.-> MET
     GHCR -.-> LD
     CM -.->|"TLS-Zertifikate als Ingress-Secrets"| TR
-    MET -->|"liest metrics.k8s.io"| MS
     LD -->|"erstellt Job"| K6
     K6 -->|"HTTP-Last"| WEB
     BROWSER -->|"https://metzler.systems"| TR
     TR -->|"/"| WEB
     TR -->|"/api/metrics"| MET
     TR -->|"/api/load"| LD
-    TR -.->|"SSE /api/metrics/stream"| BROWSER
+    TR -.->|"/api/metrics/state (Poll alle 3 s)"| BROWSER
 ```
 
 ### Autoscaling: HPA + VPA + Cluster Autoscaler
@@ -98,7 +97,7 @@ Guardrails gegen Skalierungs-Loops:
 flowchart TB
     subgraph NSW["Namespace website"]
         WEB["website Deployment<br/>HPA 2 bis 10 + PDB minAvailable 1<br/>topologySpread hostname maxSkew 1"]
-        MET["metric Deployment<br/>1 Replica, prozesslokaler State"]
+        MET["metric Deployment<br/>1 Replica, zustandslos"]
         LD["load Deployment<br/>1 Replica, Single-Run-Lock"]
     end
     MS["metrics-server (ns kube-system)<br/>metrics.k8s.io"]

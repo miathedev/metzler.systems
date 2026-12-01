@@ -269,7 +269,7 @@ cat <<EOF
 Browser:
   https://$DEV_HOST$PORT_SUFFIX/                      (website)
   https://$DEV_HOST$PORT_SUFFIX/api/metrics/health     (metric, liveness/readiness)
-  https://$DEV_HOST$PORT_SUFFIX/api/metrics/state      (braucht metrics-server, lokal installiert)
+  https://$DEV_HOST$PORT_SUFFIX/api/metrics/state      (Pod-Metadaten der website als JSON)
   https://$DEV_HOST$PORT_SUFFIX/api/load/status        (load, POST /api/load/ startet 5-min-Run)
 
 Ohne /etc/hosts-Schreibrecht zum Testen:
