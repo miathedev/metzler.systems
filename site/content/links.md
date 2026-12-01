@@ -18,7 +18,6 @@ Just links. Everything below is mine.
 | Where | Link |
 | --- | --- |
 | GitHub | <https://github.com/miathedev> |
-| GitLab | <https://gitlab.com/miathedev> |
 | LinkedIn | <https://www.linkedin.com/in/mia-metzler/> |
 | Bandcamp | <https://mapaix.bandcamp.com/> |
 

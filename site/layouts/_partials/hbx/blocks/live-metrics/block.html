@@ -24,9 +24,6 @@
 {{ $endpoint := "/api/metrics/state" }}
 {{ with index $content "endpoint" }}{{ $endpoint = strings.TrimSpace (printf "%v" .) }}{{ end }}
 
-{{ $stream := "/api/metrics/stream" }}
-{{ with index $content "stream_endpoint" }}{{ $stream = strings.TrimSpace (printf "%v" .) }}{{ end }}
-
 {{ $load := "/api/load/" }}
 {{ with index $content "load_endpoint" }}{{ $load = strings.TrimSpace (printf "%v" .) }}{{ end }}
 
@@ -73,29 +70,18 @@
   <div
     id="lm-root"
     data-endpoint="{{ $endpoint }}"
-    data-stream="{{ $stream }}"
     data-poll="{{ $poll }}"
     data-window="{{ $window }}"
     data-load="{{ $load }}"
     class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-white/[0.08] dark:bg-white/[0.03] sm:p-8"
   >
-    {{/* Kopfzeile: Stationen (LED + Name + Pod-Anzahl) links, Transport-Status rechts */}}
-    <div class="mb-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-gray-200 pb-4 dark:border-white/[0.06]">
-      <div id="lm-stations" class="flex flex-wrap items-center gap-x-6 gap-y-2">
-        <div id="lm-empty" class="font-mono text-xs text-gray-500">loading metrics...</div>
-      </div>
-      <div class="flex items-center gap-4 font-mono text-xs text-gray-500 dark:text-gray-400">
-        <span class="inline-flex items-center gap-2">
-          <span id="lm-status-dot" class="h-2 w-2 rounded-full bg-gray-500"></span>
-          <span id="lm-status-text">connecting</span>
-        </span>
-        <span id="lm-clock" class="tabular-nums">--:--:-- UTC</span>
-      </div>
+    {{/* Kopfzeile: Stationen (Name + Pod-Anzahl) */}}
+    <div class="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-gray-200 pb-4 dark:border-white/[0.06]">
+      <div id="lm-stations" class="flex flex-wrap items-center gap-x-6 gap-y-2"></div>
     </div>
 
-    {{/* Trend-Chart (ECharts) im Inset. Legende als handgebautes HTML mit echten
-         Strich-Swatches (solid/dashed/dotted), damit klar ist, welcher Strich was
-         bedeutet; Serienname und Metrik ohne Trenner nebeneinander */}}
+    {{/* Trend-Chart (ECharts) im Inset: Pod-Anzahl ueber Zeit als Step-Linie.
+         Legende als handgebautes HTML mit echtem Strich-Swatch */}}
     {{ $wl := printf "%d s" $window }}
     {{ if ge $window 120 }}{{ $wl = printf "%d min" (div $window 60) }}{{ end }}
     <div class="rounded-xl bg-black/20 p-4 dark:bg-black/30 sm:p-5">
@@ -108,8 +94,8 @@
 
     {{/* Load-Test (k6 als Kubernetes-Job): jeder menschliche Visit triggert einen
          Run (Human-Signals, siehe load-panel.js), der Button startet den vollen
-         5-min-Run. Status als LED + Klartext, Restlaufzeit als grosse Zahl mit
-         schmalem Balken, k6-Summary danach als reine Zahlenfolge ohne Boxen */}}
+         5-min-Run. Restlaufzeit als grosse Zahl mit schmalem Balken, k6-Summary
+         danach als reine Zahlenfolge ohne Boxen */}}
     <div
       id="lp-root"
       data-load="{{ $load }}"
@@ -117,12 +103,7 @@
       data-auto-rate="500"
       class="mt-8 border-t border-gray-200 pt-6 dark:border-white/[0.06]"
     >
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-2 font-mono text-xs text-gray-500 dark:text-gray-400">
-          <span id="lp-led" class="lm-led inline-block h-2 w-2 rounded-full bg-gray-600"></span>
-          <span>k6 load test</span>
-          <span id="lp-state" class="text-gray-400">idle</span>
-        </div>
+      <div class="flex flex-wrap items-center justify-end gap-3">
         <button id="lp-btn" type="button"
           class="rounded-lg border border-amber-400/30 bg-amber-400/10 px-4 py-2 font-mono text-xs text-amber-600 transition-colors hover:bg-amber-400/20 disabled:cursor-not-allowed disabled:opacity-50 dark:text-amber-300">start k6 run (5 min)</button>
       </div>
@@ -135,25 +116,13 @@
       <div id="lp-metrics" class="mt-6 hidden flex flex-wrap gap-x-10 gap-y-4"></div>
     </div>
 
-    {{/* Footer: nur die live Sample-Anzahl des RAM-Cache */}}
-    <div class="mt-6 border-t border-gray-200 pt-4 font-mono text-xs text-gray-500 dark:border-white/[0.06]">
-      <span id="lm-source"></span>
-    </div>
   </div>
 </div>
 
 <style>
-  /* Live-LED pulse: die einzige Signatur-Bewegung der Konsole (Status-LED eines
-     Monitoring-Tools), alles andere ist statisch. Eigene Klassen tragen das
-     lm Praefix, damit sie nie mit Tailwind-Utilities kollidieren. */
-  .lm-led-live {
-    animation: lm-pulse 1.6s ease-in-out infinite;
-  }
-  @keyframes lm-pulse {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.5); }
-    50% { box-shadow: 0 0 0 6px rgba(251, 191, 36, 0); }
-  }
-  /* Legend swatches: echte Striche, damit dashed/dotted erkennbar sind */
+  /* Eigene Klassen tragen das lm Praefix, damit sie nie mit Tailwind-Utilities
+     kollidieren. Keine Animationen in der Konsole (Hausstil). */
+  /* Legend swatch: echter Strich */
   .lm-sw {
     display: inline-block;
     width: 16px;
@@ -163,15 +132,10 @@
     border-top: 2px solid;
   }
   .lm-sw-solid { border-top-style: solid; }
-  .lm-sw-dash { border-top-style: dashed; }
-  .lm-sw-dot { border-top-style: dotted; }
   .lm-station {
     transition: opacity 0.4s ease;
   }
   #lm-root.lm-offline .lm-station {
     opacity: 0.4;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .lm-led-live { animation: none; }
   }
 </style>

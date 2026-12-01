@@ -9,12 +9,8 @@ name:
 postnominals: []
 role: DevOps & Site Reliability Engineer
 bio: |
-  DevOps and SRE, three years of Kubernetes in production, Linux since childhood.
-  Platforms that fail over instead of failing. Strong in observability
-  (Prometheus, Grafana, Loki, Mimir) and security hardening (PKI, Vault, MFA).
-  Embedded experience via Rust (CAN-FD) and LoRa sensor networks. Based in the
-  DE/CH border region (Küssaberg, DE, five minutes from Bad Zurzach) with a G
-  permit (DE->CH). Open to full-time or contract roles.
+  DevOps and SRE with three years of Kubernetes in production.
+  Linux since childhood. I like platforms that fail over instead of failing.
 
 affiliations:
   - name: bpm consult ag
@@ -24,9 +20,6 @@ links:
   - icon: brands/github
     url: https://github.com/miathedev
     label: GitHub
-  - icon: brands/gitlab
-    url: https://gitlab.com/miathedev
-    label: GitLab
   - icon: brands/linkedin
     url: https://www.linkedin.com/in/mia-metzler/
     label: LinkedIn
@@ -74,7 +67,7 @@ experience:
       Platform behind beeline (ERP & e-commerce for the book/media trade): 50+ online
       shops on Linux, KVM and InterSystems IRIS. Lead Linux sysadmin of the data centre
       incl. incident response. Observability stack (Prometheus/Mimir, Loki,
-      Alertmanager, OpenTelemetry, IPMI), highly available active/active container
+      Alertmanager, OpenTelemetry, IPMI), highly available container
       platform with CI/CD, HA reverse-proxy cluster against bot/DDoS traffic, internal
       PKI with offline root CA, HashiCorp Vault, hardware-key MFA, credential rotation,
       blameless postmortems, 2026 technology budget.

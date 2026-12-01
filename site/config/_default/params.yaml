@@ -21,7 +21,7 @@ hugoblox:
     # Short tagline displayed on your site
     tagline: "DevOps & Site Reliability Engineer"
     # Site meta description for search engines and social sharing
-    description: "DevOps & Site Reliability Engineer, ~3 years of Kubernetes in production: GCP-to-self-hosted migration, HA platforms, Prometheus/Grafana/Loki observability, PKI/Vault security hardening. Based in the DE/CH border region."
+    description: "DevOps & Site Reliability Engineer, ~3 years of Kubernetes in production: GCP-to-self-hosted migration, HA platforms, Prometheus/Grafana/Loki observability, PKI/Vault security hardening."
     # Social accounts (used for meta tags like Twitter Cards)
     social:
       twitter: ""                           # Twitter/X handle for Twitter Cards (without @)
@@ -102,9 +102,7 @@ hugoblox:
     language_switcher: true
     # Call-to-action button
     cta:
-      enable: true
-      text: "CV"
-      url: "uploads/cv-mia-metzler.pdf"
+      enable: false
 
   # ----------------------------------------------------------------------------
   # FOOTER

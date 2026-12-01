@@ -11,7 +11,6 @@ sections:
     id: hero
     content:
       username: me
-      show_status: true
       show_scroll_indicator: false
       typewriter:
         enable: true
@@ -24,11 +23,6 @@ sections:
         type_speed: 70
         delete_speed: 40
         pause_time: 2500
-      # CTA deaktiviert, weil das Ziel #projects mit dem Featured-projects-Block ausgeblendet ist
-      # cta_buttons:
-      #   - text: View projects
-      #     url: "#projects"
-      #     icon: arrow-down
     design:
       style: centered
       avatar_shape: circle
@@ -40,93 +34,13 @@ sections:
     id: live
     content:
       title: "Live metrics"
-      # subtitle: "Streams metrics API in realtime"
       endpoint: /api/metrics/state
-      stream_endpoint: /api/metrics/stream
       poll_seconds: 3
-      window_seconds: 1800
+      # Graph zeigt die letzten 20 Minuten
+      window_seconds: 1200
     design:
       spacing:
         padding: ["3rem", "0", "4rem", "0"]
-
-  # Filterable Portfolio - Alpine.js powered project filtering
-  # Ausgeblendet statt entfernt, damit der Block später wieder aktivierbar ist
-  # - block: portfolio
-  #   id: projects
-  #   content:
-  #     title: "Featured projects"
-  #     subtitle: "Infrastructure, embedded and homelab projects I built and run"
-  #     count: 6
-  #     filters:
-  #       folders:
-  #         - projects
-  #     buttons:
-  #       - name: All
-  #         tag: '*'
-  #       - name: Kubernetes
-  #         tag: Kubernetes
-  #       - name: DevOps
-  #         tag: DevOps
-  #       - name: Homelab
-  #         tag: Homelab
-  #     default_button_index: 0
-  #   design:
-  #     columns: 2
-  #     spacing:
-  #       padding: ["4rem", "0", "4rem", "0"]
-
-  # Visual Tech Stack - Icons organized by category
-  - block: tech-stack
-    id: skills
-    content:
-      title: "Tech stack"
-      subtitle: "What I run in production and in my homelab"
-      categories:
-        - name: Platform
-          items:
-            - name: Kubernetes
-              icon: devicon/kubernetes
-            - name: Docker
-              icon: devicon/docker
-            - name: Helm
-              icon: devicon/helm
-            - name: Proxmox
-              icon: devicon/proxmox
-        - name: OS & Automation
-          items:
-            - name: Linux
-              icon: devicon/linux
-            - name: Ansible
-              icon: devicon/ansible
-            - name: Bash
-              icon: devicon/bash
-            - name: GitLab CI
-              icon: devicon/gitlab
-        - name: Observability
-          items:
-            - name: Prometheus
-              icon: devicon/prometheus
-            - name: Grafana
-              icon: devicon/grafana
-            - name: OpenTelemetry
-              icon: devicon/opentelemetry
-            - name: Git
-              icon: devicon/git
-        - name: Languages & Security
-          items:
-            - name: Python
-              icon: devicon/python
-            - name: Rust
-              icon: devicon/rust
-            - name: Java
-              icon: devicon/java
-            - name: Vault
-              icon: devicon/vault
-    design:
-      style: grid
-      show_levels: false
-      spacing:
-        padding: ["4rem", "0", "4rem", "0"]
 
   # Experience Timeline
   - block: resume-experience
@@ -157,7 +71,7 @@ sections:
             * Platform behind beeline, ERP & e-commerce for the book/media trade, 50+ online shops on Linux, KVM and InterSystems IRIS
             * Lead Linux system administrator of the entire data centre, incl. incident response for critical outages
             * Observability stack: Prometheus/Mimir, Loki, Alertmanager, OpenTelemetry, IPMI, data-driven root-cause analysis
-            * Highly available active/active container platform with CI/CD, central logging and backups
+            * Highly available container platform with CI/CD, central logging and backups
             * Security hardening: internal PKI with offline root CA, HashiCorp Vault, hardware-key MFA, credential rotation, blameless postmortems
             * Tech stack: Linux, Ansible, Python, GitLab CI/CD, Prometheus, Grafana, Vault
         - title: Infrastructure Engineer
@@ -201,55 +115,18 @@ sections:
       spacing:
         padding: ["4rem", "0", "4rem", "0"]
 
-  # Recent Blog Posts
-  # Ausgeblendet bis genug Artikel da sind, Block bleibt zur Reaktivierung erhalten
-  # - block: collection
-  #   id: blog
-  #   content:
-  #     title: Recent posts
-  #     subtitle: 'Notes from production: Kubernetes, Linux, observability'
-  #     text: ''
-  #     filters:
-  #       folders:
-  #         - blog
-  #       exclude_featured: false
-  #     count: 3
-  #     order: desc
-  #   design:
-  #     view: card
-  #     columns: 3
-  #     spacing:
-  #       padding: ["4rem", "0", "4rem", "0"]
-
   # Contact Section
   - block: contact-info
     id: contact
     content:
       title: Get in touch
-      subtitle: "Hiring for a Kubernetes, DevOps or SRE role? Let's talk, e-mail: {{< email >}}"
+      #subtitle: "Hiring for a Kubernetes, DevOps or SRE role? Let's talk, e-mail: {{< email >}}"
       text: |-
-        I'm based in the DE/CH border region, Küssaberg (DE), 5 minutes from
-        Bad Zurzach, with a valid G permit (DE->CH), and open to full-time or contract
-        roles. You can also find me on GitHub, LinkedIn and Bandcamp (see Links).
+        Open to full-time or contract roles. You can also find me on GitHub,
+        LinkedIn and Bandcamp (see Links).
     design:
       columns: '1'
       spacing:
         padding: ["4rem", "0", "4rem", "0"]
 
-  # CTA Card
-  - block: cta-card
-    content:
-      title: "Open to opportunities"
-      text: |-
-        I'm currently looking for Kubernetes / DevOps / SRE / platform roles,
-        full-time or contract, in the Zürich / Baden / Aarau / Basel region.
-
-        CV and references on request.
-      button:
-        text: 'Download CV (PDF)'
-        url: uploads/cv-mia-metzler.pdf
-        new_tab: true
-    design:
-      spacing:
-        padding: ["4rem", "0", "6rem", "0"]
 ---

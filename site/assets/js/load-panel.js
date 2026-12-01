@@ -9,8 +9,8 @@
  *    der Server 409 (Single-State) und wird ignoriert. Die Signals landen als
  *    Annotation am k6-Job (Nachvollziehbarkeit im Cluster).
  * 2) Manuell: Button startet den vollen Run (Server-Defaults, 5 min).
- * 3) Status-Poll alle 2 s auf /api/load/status: RUNNING -> pulsierende LED,
- *    Status als Klartext, grosser Countdown + schmaler Balken; SUCCEEDED ->
+ * 3) Status-Poll alle 2 s auf /api/load/status: RUNNING ->
+ *    grosser Countdown + schmaler Balken (Button-Text als Status); SUCCEEDED ->
  *    echte k6-Summary (aus dem Job-Log via /status -> last_run.metrics) als
  *    reine Zahlenfolge (Label + Zahl, ohne Boxen, ohne Animation).
  *    Extravagant, aber keine erfundenen Zahlen — alles kommt vom load-Service.
@@ -33,8 +33,6 @@
   var autoRate = parseInt(root.getAttribute("data-auto-rate") || "500", 10) || 500;
 
   var btn = document.getElementById("lp-btn");
-  var led = document.getElementById("lp-led");
-  var stateEl = document.getElementById("lp-state");
   var liveEl = document.getElementById("lp-live");
   var countEl = document.getElementById("lp-count");
   var barEl = document.getElementById("lp-bar");
@@ -121,7 +119,7 @@
   // ---- paint ----
 
   // Eine Kennzahl als Label + Zahl, ohne Box, ohne Animation (Hausstil:
-  // keine Cards-in-Cards, einzige Bewegung bleibt die Live-LED)
+  // keine Cards-in-Cards, keine Animationen)
   function metricCell(label, value, fmt) {
     var cell = el("div");
     cell.appendChild(el("div", "font-mono text-xs text-gray-500", label));
@@ -163,21 +161,6 @@
     var running = !!(st && st.state === "running");
     var js = (st && st.job_state) || "idle";
     if (running) announceRunStart(st);
-    if (led) {
-      led.className = "lm-led inline-block h-2 w-2 rounded-full " +
-        (running ? "bg-amber-400 lm-led-live"
-          : js === "Failed" ? "bg-red-500"
-          : js === "Succeeded" ? "bg-emerald-400" : "bg-gray-600");
-    }
-    if (stateEl) {
-      // Status als Klartext neben der LED, nie als Pill
-      stateEl.textContent = running ? "running" : js.toLowerCase();
-      stateEl.className = "font-mono text-xs " +
-        (running ? "text-amber-600 dark:text-amber-300"
-          : js === "Failed" ? "text-red-500 dark:text-red-400"
-          : js === "Succeeded" ? "text-emerald-600 dark:text-emerald-400"
-          : "text-gray-400");
-    }
     if (btn) {
       btn.disabled = running;
       btn.textContent = running ? "running" : "start k6 run (5 min)";
