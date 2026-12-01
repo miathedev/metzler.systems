@@ -297,6 +297,14 @@ a:focus:not(:focus-visible) {
   margin: 0;
 }
 
+/* Intro-Absatz unter einem Section-Header (z.B. Live metrics): enger an die
+   Ueberschrift ruecken als der Default-Abstand, begrenzte Zeilenlaenge */
+.lm-intro {
+  max-width: 72ch;
+  margin: -16px 0 32px;
+  color: var(--ink-2);
+}
+
 /* ---- Experience-Liste ---- */
 
 .xp-list {
@@ -569,10 +577,60 @@ a:focus:not(:focus-visible) {
   width: 100%;
 }
 
+/* Kopfzeile eines Insets: Legende links, Meta + Fenster rechts */
+.lm-head-right {
+  display: inline-flex;
+  gap: 16px;
+  align-items: baseline;
+}
+
+.lm-meta {
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Swatch-Varianten: Basis .lm-sw traegt Akzent, Modifier Farbe/Linie */
+.lm-sw-ink {
+  border-top-color: var(--ink);
+}
+
+.lm-sw-muted {
+  border-top-color: var(--ink-3);
+}
+
+.lm-sw-dash {
+  border-top-style: dashed;
+}
+
+/* Zwei Autoscaling-Charts nebeneinander, unter 860px einspaltig gestapelt */
+.lm-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.lm-chart-sm {
+  height: 176px;
+}
+
+/* offline wird nur gedimmt, kein Status-Text (Hausstil) */
+#lm-root.lm-offline .lm-chart-inset {
+  opacity: 0.4;
+}
+
 .lp-root {
   margin-top: 24px;
   padding-top: 24px;
   border-top: 1px solid var(--hairline-soft);
+}
+
+/* Erklaerung ueber dem Load-Button: was der Klick ausloest + Auto-Run pro Session */
+.lp-note {
+  max-width: 72ch;
+  margin: 0 0 16px;
+  font-size: 14px;
+  color: var(--ink-2);
 }
 
 .lp-actions {
@@ -643,6 +701,16 @@ a:focus:not(:focus-visible) {
 
   .lm-chart {
     height: 256px;
+  }
+
+  .lm-chart-sm {
+    height: 224px;
+  }
+}
+
+@media (max-width: 860px) {
+  .lm-grid-2 {
+    grid-template-columns: 1fr;
   }
 }
 

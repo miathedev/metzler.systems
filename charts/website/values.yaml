@@ -101,6 +101,9 @@ readinessProbe:
     path: /
     port: http
 #This section is for setting up autoscaling more information can be found here: https://kubernetes.io/docs/concepts/workloads/autoscaling/
+# Achtung: die Intro-Copy der Startseite (site/layouts/_partials/live-metrics.html,
+# lm-intro) nennt minReplicas/maxReplicas/targetCPUUtilizationPercentage als
+# "2 to 10 pods"/"80%" — bei Aenderung hier die Site-Copy mitziehen.
 autoscaling:
   enabled: true
   # minReplicas 2: mit nur einem Pod schuetzt die PDB (minAvailable 1) nichts,

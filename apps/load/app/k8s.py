@@ -68,7 +68,8 @@ def list_runs() -> list | None:
     so kann status() "error" statt "idle" melden, wenn die K8s-API steht."""
     try:
         return batch.list_namespaced_job(
-            NAMESPACE, label_selector=RUN_LABEL_SELECTOR).items
+            NAMESPACE, label_selector=RUN_LABEL_SELECTOR
+        ).items
     except Exception as e:  # noqa: BLE001 - Endpoint darf nie 500 liefern
         log(f"job list failed: {e}")
         return None
@@ -124,42 +125,50 @@ def _job_body(duration_s: int, rate: int, source: str, signals) -> dict:
                         "fsGroup": K6_UID,
                         "seccompProfile": {"type": "RuntimeDefault"},
                     },
-                    "containers": [{
-                        "name": "k6",
-                        "image": LOAD_K6_IMAGE,
-                        "command": ["k6", "run", "/scripts/loadtest.js"],
-                        "env": [
-                            {"name": "K6_TARGET_URL", "value": LOAD_TARGET_URL},
-                            {"name": "K6_DURATION", "value": f"{duration_s}s"},
-                            {"name": "K6_RATE", "value": str(rate)},
-                            {"name": "K6_VUS", "value": str(LOAD_VUS)},
-                            {"name": "K6_MAX_VUS", "value": str(LOAD_MAX_VUS)},
-                        ],
-                        "securityContext": {
-                            "runAsNonRoot": True,
-                            "runAsUser": K6_UID,
-                            "runAsGroup": K6_UID,
-                            "allowPrivilegeEscalation": False,
-                            "readOnlyRootFilesystem": True,
-                            "capabilities": {"drop": ["ALL"]},
-                        },
-                        "resources": json.loads(LOAD_K6_RESOURCES),
-                        "volumeMounts": [{
+                    "containers": [
+                        {
+                            "name": "k6",
+                            "image": LOAD_K6_IMAGE,
+                            "command": ["k6", "run", "/scripts/loadtest.js"],
+                            "env": [
+                                {"name": "K6_TARGET_URL", "value": LOAD_TARGET_URL},
+                                {"name": "K6_DURATION", "value": f"{duration_s}s"},
+                                {"name": "K6_RATE", "value": str(rate)},
+                                {"name": "K6_VUS", "value": str(LOAD_VUS)},
+                                {"name": "K6_MAX_VUS", "value": str(LOAD_MAX_VUS)},
+                            ],
+                            "securityContext": {
+                                "runAsNonRoot": True,
+                                "runAsUser": K6_UID,
+                                "runAsGroup": K6_UID,
+                                "allowPrivilegeEscalation": False,
+                                "readOnlyRootFilesystem": True,
+                                "capabilities": {"drop": ["ALL"]},
+                            },
+                            "resources": json.loads(LOAD_K6_RESOURCES),
+                            "volumeMounts": [
+                                {
+                                    "name": "script",
+                                    "mountPath": "/scripts",
+                                    "readOnly": True,
+                                },
+                                {
+                                    "name": "tmp",
+                                    "mountPath": "/tmp",
+                                },
+                            ],
+                        }
+                    ],
+                    "volumes": [
+                        {
                             "name": "script",
-                            "mountPath": "/scripts",
-                            "readOnly": True,
-                        }, {
+                            "configMap": {"name": LOAD_K6_CONFIGMAP},
+                        },
+                        {
                             "name": "tmp",
-                            "mountPath": "/tmp",
-                        }],
-                    }],
-                    "volumes": [{
-                        "name": "script",
-                        "configMap": {"name": LOAD_K6_CONFIGMAP},
-                    }, {
-                        "name": "tmp",
-                        "emptyDir": {},
-                    }],
+                            "emptyDir": {},
+                        },
+                    ],
                 },
             },
         },
@@ -182,13 +191,17 @@ def create_run(source: str = "button", duration_s=None, rate=None, signals=None)
         for job in list_runs() or []:
             try:
                 batch.delete_namespaced_job(
-                    job.metadata.name, NAMESPACE, propagation_policy="Foreground")
+                    job.metadata.name, NAMESPACE, propagation_policy="Foreground"
+                )
             except Exception as e:  # noqa: BLE001 - AlreadyGone ist ok
                 log(f"cleanup of {job.metadata.name} failed: {e}")
         job = batch.create_namespaced_job(
-            NAMESPACE, _job_body(duration_s, rate, source, signals))
-        log(f"k6 run job created: {job.metadata.name} (source={source}, "
-            f"{rate} rps for {duration_s}s -> {LOAD_TARGET_URL})")
+            NAMESPACE, _job_body(duration_s, rate, source, signals)
+        )
+        log(
+            f"k6 run job created: {job.metadata.name} (source={source}, "
+            f"{rate} rps for {duration_s}s -> {LOAD_TARGET_URL})"
+        )
         return job
 
 
@@ -197,8 +210,16 @@ def _iso(dt) -> str | None:
 
 
 # k6-Summary-Zeilen aus dem Job-Log parsen (best effort — nie 500).
-_SIZE = {"B": 1, "kB": 1e3, "MB": 1e6, "GB": 1e9, "TB": 1e12,
-         "KiB": 1024, "MiB": 1024**2, "GiB": 1024**3}
+_SIZE = {
+    "B": 1,
+    "kB": 1e3,
+    "MB": 1e6,
+    "GB": 1e9,
+    "TB": 1e12,
+    "KiB": 1024,
+    "MiB": 1024**2,
+    "GiB": 1024**3,
+}
 _TIME = {"us": 1e-3, "ms": 1.0, "s": 1e3, "m": 60e3}
 
 
@@ -228,7 +249,9 @@ def parse_k6_summary(pod_log: str) -> dict | None:
             "rps": round(float(g[1]), 1) if g[1] else None,
             "p95_ms": round(float(p95[0]) * _TIME[p95[1]], 2) if p95 else None,
             "failed_pct": round(float(failed[0]), 3) if failed else None,
-            "data_received_bytes": round(float(data[0]) * _SIZE[data[1]]) if data else None,
+            "data_received_bytes": round(float(data[0]) * _SIZE[data[1]])
+            if data
+            else None,
             "vus": round(float(vus[0])) if vus else None,
         }
     except (ValueError, TypeError, KeyError):
@@ -255,7 +278,8 @@ def k6_metrics(job) -> dict | None:
         return None
     try:
         pod_log = core.read_namespaced_pod_log(
-            pods[0].metadata.name, NAMESPACE, tail_lines=300)
+            pods[0].metadata.name, NAMESPACE, tail_lines=300
+        )
     except Exception as e:  # noqa: BLE001 - pods/log-RBAC oder Pod schon weg
         log(f"k6 log read failed for {name}: {e}")
         return None
@@ -313,12 +337,28 @@ def status() -> dict:
     if runs is None:
         # K8s-API nicht erreichbar — "error" statt "idle" melden, sonst taeuscht
         # der Status einen ruhenden Betrieb vor.
-        return {"state": "error", **cfg, "job": None, "job_state": None,
-                "source": None, "remaining_s": 0.0, "last_run": None}
+        return {
+            "state": "error",
+            **cfg,
+            "job": None,
+            "job_state": None,
+            "source": None,
+            "remaining_s": 0.0,
+            "last_run": None,
+        }
     if not runs:
-        return {"state": "idle", **cfg, "job": None, "job_state": None,
-                "source": None, "remaining_s": 0.0, "last_run": None}
-    job = max(runs, key=lambda j: j.metadata.creation_timestamp
-              or datetime.min.replace(tzinfo=UTC))
+        return {
+            "state": "idle",
+            **cfg,
+            "job": None,
+            "job_state": None,
+            "source": None,
+            "remaining_s": 0.0,
+            "last_run": None,
+        }
+    job = max(
+        runs,
+        key=lambda j: j.metadata.creation_timestamp or datetime.min.replace(tzinfo=UTC),
+    )
     cur = run_summary(job)
     return {**cur, "last_run": cur if cur["state"] != "running" else None}

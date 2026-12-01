@@ -1,9 +1,11 @@
 {{/* live-metrics.html: Live-Metrics-Konsole der Startseite (Section #live).
-     Rendert die Konsole (flach, ohne Card), die JS-Bundles (js.Build, echarts
-     tree-shaken) kommen von
-     assets/js/live-metrics.js und assets/js/load-panel.js. Klassen sind eigene
-     lm- und lp-Klassen aus custom.css, Daten kommen per data-Attributen von
-     site.Params.live. */}}
+     Rendert die Konsole (flach, ohne Card): oben der Pod-Chip, dann drei
+     read-only Charts aus einem einzigen Poll von /api/metrics/state —
+     Replicas (HPA-Ergebnis), Utilization vs. Target (HPA-Treiber) und
+     requests vs. VPA-Empfehlung. Die JS-Bundles (js.Build, echarts
+     tree-shaken) kommen von assets/js/live-metrics.js und assets/js/load-panel.js.
+     Klassen sind eigene lm- und lp-Klassen aus custom.css, Daten kommen per
+     data-Attributen von site.Params.live. */}}
 {{- $live := site.Params.live -}}
 {{- $js := resources.Get "js/live-metrics.js" -}}
 {{- if $js -}}
@@ -22,6 +24,23 @@
   <header class="section-head">
     <h2>Live metrics</h2>
   </header>
+  {{- /* Kurzer Kontext unter dem Header: die Site ist selbst das Demo-Objekt,
+       Hintergrund ist der kommende Vortrag "Kubernetes Autoscaling: Can HPA and
+       VPA Run Together?" (Cloud Native Computing Switzerland). Verlinkt ist die
+       Meetup-Playlist auf YouTube, auf der die Aufzeichnung landet — nach Publish
+       durch die Video-URL ersetzen. Die Pod-/Prozent-Werte spiegeln
+       charts/website/values.yaml (autoscaling). */ -}}
+  <p class="lm-intro">
+    This site is the demo: it runs behind an HPA (2 to 10 pods, scaling when CPU or memory
+    crosses 80% of the pod requests) and a VPA that sets those requests at pod start from
+    its recommendation. The charts below show both controllers live on this very deployment:
+    replicas step up once utilization passes the target, and the request size the VPA picked
+    decides what that percentage means. Background: I will give the talk "Kubernetes
+    Autoscaling: Can HPA and VPA Run Together?" at Cloud Native Computing Switzerland, the
+    recording will be published on their <a href="https://www.youtube.com/playlist?list=PLms-chRSi2s2ODj_MVCF45QIm8dfcvY5t">YouTube channel</a>.
+    The source of this site and of the metrics API behind these charts is public:
+    <a href="https://github.com/miathedev/metzler.systems">github.com/miathedev/metzler.systems</a>.
+  </p>
 
   <div
     id="lm-root"
@@ -38,10 +57,36 @@
     {{- if ge $live.window_seconds 120 }}{{ $wl = printf "%d min" (div $live.window_seconds 60) }}{{ end -}}
     <div class="lm-chart-inset">
       <div class="lm-chart-head">
-        <div id="lm-legend"></div>
-        <span class="lm-window">last {{ $wl }}</span>
+        <div id="lm-legend" class="lm-legend"></div>
+        <div class="lm-head-right">
+          <span class="lm-meta" id="lm-rep-meta"></span>
+          <span class="lm-window">last {{ $wl }}</span>
+        </div>
       </div>
       <div id="lm-chart" class="lm-chart"></div>
+    </div>
+
+    <div class="lm-grid-2">
+      <div class="lm-chart-inset">
+        <div class="lm-chart-head">
+          <div id="lm-util-legend" class="lm-legend"></div>
+          <div class="lm-head-right">
+            <span class="lm-meta" id="lm-util-meta"></span>
+            <span class="lm-window">last {{ $wl }}</span>
+          </div>
+        </div>
+        <div id="lm-util-chart" class="lm-chart lm-chart-sm"></div>
+      </div>
+      <div class="lm-chart-inset">
+        <div class="lm-chart-head">
+          <div id="lm-vpa-legend" class="lm-legend"></div>
+          <div class="lm-head-right">
+            <span class="lm-meta" id="lm-vpa-meta"></span>
+            <span class="lm-window">last {{ $wl }}</span>
+          </div>
+        </div>
+        <div id="lm-vpa-chart" class="lm-chart lm-chart-sm"></div>
+      </div>
     </div>
 
     <div
@@ -51,6 +96,11 @@
       data-auto-duration="90"
       data-auto-rate="500"
     >
+      <p class="lp-note">
+        The button starts a 5-minute k6 load test against this very site, and the charts above
+        show how the HPA reacts. On a human visit the page also fires one short run automatically
+        per session, details in the <a href="/privacy/">privacy declaration</a>.
+      </p>
       <div class="lp-actions">
         <button id="lp-btn" type="button" class="mui-btn mui-btn--raised mui-btn--primary lp-btn">start k6 run (5 min)</button>
       </div>

@@ -211,6 +211,44 @@ check_typography() {
 }
 
 # ---------------------------------------------------------------------------
+# ruff — Lint + Format der Python-Apps (apps/* mit eigener ruff.toml).
+# Gleiches venv-Schema wie dev/run-tests.sh: .bin/venv-<app>/ wird bei Bedarf
+# angelegt und mit requirements-dev.txt befuellt (gitignored via .bin/).
+# Prueft ruff check UND ruff format --check auf dem ganzen App-Verzeichnis
+# (wie check_helm alle Charts lintet, nicht nur die gestageten). Weich
+# uebersprungen wird, wenn python3 fehlt oder das venv-Bootstrap nicht klappt
+# (z.B. kein ensurepip/offline) — existiert das venv schon und schlaegt ruff
+# fehl, ist das dagegen ein harter Fehler.
+# ---------------------------------------------------------------------------
+
+check_ruff() {
+  if ! command -v python3 >/dev/null 2>&1; then
+    echo "  python3 nicht installiert, Check uebersprungen"
+    return 0
+  fi
+  local app dir venv failed=0
+  for app in "$REPO_ROOT"/apps/*/; do
+    app="$(basename "$app")"
+    dir="$REPO_ROOT/apps/$app"
+    [[ -f "$dir/ruff.toml" ]] || continue
+    venv="$LOCAL_BIN/venv-$app"
+    if [[ ! -x "$venv/bin/ruff" ]]; then
+      echo "  lege venv an: $venv"
+      if ! python3 -m venv "$venv" || ! "$venv/bin/pip" install -q -r "$dir/requirements-dev.txt"; then
+        echo "  venv-Bootstrap fehlgeschlagen (kein ensurepip oder offline), Check uebersprungen"
+        continue
+      fi
+    fi
+    if ! (cd "$dir" && "$venv/bin/ruff" check . && "$venv/bin/ruff" format --check .); then
+      echo "  ruff fehlgeschlagen in apps/$app (check oder format --check)"
+      echo "  beheben mit: (cd apps/$app && $venv/bin/ruff check --fix . && $venv/bin/ruff format .)"
+      failed=1
+    fi
+  done
+  return "$failed"
+}
+
+# ---------------------------------------------------------------------------
 # helm — lint + template aller lokalen Charts (prod-Defaults UND dev-values,
 # falls vorhanden). Faengt Template-Fehler ab, ohne einen Cluster zu brauchen.
 # Ohne installiertes helm wird der Check uebersprungen.
@@ -463,6 +501,7 @@ CHECKS=(
   check_docker_digests
   check_file_headers
   check_typography
+  check_ruff
   check_helm
 )
 

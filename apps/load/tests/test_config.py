@@ -11,10 +11,10 @@ from config import (
 
 
 def test_clamp_int_bounds():
-    assert clamp_int(None, 5, 600, 300) == 300      # None -> Default
-    assert clamp_int(1, 5, 600, 300) == 5            # unter lo -> lo
-    assert clamp_int(99999, 5, 600, 300) == 600      # ueber hi -> hi
-    assert clamp_int("abc", 5, 600, 300) == 300      # kaputt -> Default
+    assert clamp_int(None, 5, 600, 300) == 300  # None -> Default
+    assert clamp_int(1, 5, 600, 300) == 5  # unter lo -> lo
+    assert clamp_int(99999, 5, 600, 300) == 600  # ueber hi -> hi
+    assert clamp_int("abc", 5, 600, 300) == 300  # kaputt -> Default
     assert clamp_int("42", 5, 600, 300) == 42
 
 
@@ -36,8 +36,9 @@ def test_override_caps_sind_hart():
 def test_env_origins_parsing():
     assert _env_origins("https://metzler.systems") == {"https://metzler.systems"}
     # Dev-Port und trailing slash duerfen mit rein, Leerzeichen egal
-    assert _env_origins(" https://metzler.systems:8443 , https://metzler.systems/ ") == {
-        "https://metzler.systems:8443", "https://metzler.systems"}
+    assert _env_origins(
+        " https://metzler.systems:8443 , https://metzler.systems/ "
+    ) == {"https://metzler.systems:8443", "https://metzler.systems"}
     assert _env_origins("") == frozenset()
 
 

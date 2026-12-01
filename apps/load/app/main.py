@@ -113,8 +113,12 @@ async def api_health():
 
 
 @app.post("/")
-async def api_trigger(request: Request, source: str = "button",
-                      duration_s: int | None = None, rate: int | None = None):
+async def api_trigger(
+    request: Request,
+    source: str = "button",
+    duration_s: int | None = None,
+    rate: int | None = None,
+):
     """Startet einen k6-Run-Job. Single-State: laeuft bereits einer, gibt es
     409 mit dem aktuellen Status — es wird kein zweiter Job gestartet.
 
@@ -124,53 +128,63 @@ async def api_trigger(request: Request, source: str = "button",
     am Job. Limits: 403 fremder Origin, 413 Body > 16 kB, 422 kaputtes JSON,
     429 Rate-Limit, 503 wenn der Job nicht angelegt werden kann."""
     if not _origin_ok(request):
-        raise HTTPException(status_code=403,
-                            detail={"message": "forbidden origin"})
+        raise HTTPException(status_code=403, detail={"message": "forbidden origin"})
     if _throttled(_client_ip(request)):
-        raise HTTPException(status_code=429, detail={
-            "message": f"too many trigger attempts: max {TRIGGER_MAX_PER_WINDOW} "
-                       f"per {TRIGGER_WINDOW_S}s per IP"})
+        raise HTTPException(
+            status_code=429,
+            detail={
+                "message": f"too many trigger attempts: max {TRIGGER_MAX_PER_WINDOW} "
+                f"per {TRIGGER_WINDOW_S}s per IP"
+            },
+        )
     cl = request.headers.get("content-length")
     if cl is not None:
         try:
             if int(cl) > MAX_BODY_BYTES:
-                raise HTTPException(status_code=413, detail={
-                    "message": f"body too large: max {MAX_BODY_BYTES} bytes"})
+                raise HTTPException(
+                    status_code=413,
+                    detail={"message": f"body too large: max {MAX_BODY_BYTES} bytes"},
+                )
         except ValueError:
-            raise HTTPException(status_code=400,
-                                detail={"message": "invalid content-length"}) from None
+            raise HTTPException(
+                status_code=400, detail={"message": "invalid content-length"}
+            ) from None
     # Body streamend lesen und dabei deckeln: ein unbegrenzter Read (chunked
     # ohne Content-Length) vor dem Limit waere ein Memory-DoS auf dem 128Mi-Pod.
     raw = b""
     async for chunk in request.stream():
         raw += chunk
         if len(raw) > MAX_BODY_BYTES:
-            raise HTTPException(status_code=413, detail={
-                "message": f"body too large: max {MAX_BODY_BYTES} bytes"})
+            raise HTTPException(
+                status_code=413,
+                detail={"message": f"body too large: max {MAX_BODY_BYTES} bytes"},
+            )
     signals = None
     if raw:
         try:
             body = json.loads(raw)
         except (ValueError, RecursionError):
-            raise HTTPException(status_code=422,
-                                detail={"message": "body is not valid JSON"}) from None
+            raise HTTPException(
+                status_code=422, detail={"message": "body is not valid JSON"}
+            ) from None
         if isinstance(body, dict) and isinstance(body.get("signals"), dict):
             signals = body["signals"]
     try:
         # Blocking K8s-Calls (list/create) duerfen den Event-Loop nicht
         # blockieren — deshalb im Threadpool.
         job = await run_in_threadpool(
-            create_run, source=source, duration_s=duration_s, rate=rate,
-            signals=signals)
+            create_run, source=source, duration_s=duration_s, rate=rate, signals=signals
+        )
     except Exception as e:  # noqa: BLE001 - ApiException/Quota/Admission: nie 500 mit Internals
         log(f"create_run failed: {type(e).__name__}: {e}")
-        raise HTTPException(status_code=503, detail={
-            "message": "could not create load-run job"}) from None
+        raise HTTPException(
+            status_code=503, detail={"message": "could not create load-run job"}
+        ) from None
     if job is None:
         st = await _status_cached()
-        raise HTTPException(status_code=409,
-                            detail={"message": "load already running",
-                                    "status": st})
+        raise HTTPException(
+            status_code=409, detail={"message": "load already running", "status": st}
+        )
     return await _status_cached()
 
 

@@ -15,8 +15,12 @@ def client(monkeypatch):
     calls = {}
 
     def fake_create_run(source="button", duration_s=None, rate=None, signals=None):
-        calls["args"] = {"source": source, "duration_s": duration_s,
-                         "rate": rate, "signals": signals}
+        calls["args"] = {
+            "source": source,
+            "duration_s": duration_s,
+            "rate": rate,
+            "signals": signals,
+        }
         if calls.get("mode") == "busy":
             return None
         return SimpleNamespace(metadata=SimpleNamespace(name="load-run-abc"))
@@ -24,8 +28,12 @@ def client(monkeypatch):
     def fake_status():
         # Mock haelt sich an den echten Shape von k8s.status() — interne Felder
         # wie "target" duerfen oeffentlich nie vorkommen (Gegentest in test_k6s).
-        return {"state": "running", "job": "load-run-abc", "rate": 1000,
-                "duration_s": 300}
+        return {
+            "state": "running",
+            "job": "load-run-abc",
+            "rate": 1000,
+            "duration_s": 300,
+        }
 
     monkeypatch.setattr(main, "create_run", fake_create_run)
     monkeypatch.setattr(main, "status", fake_status)
@@ -75,29 +83,36 @@ def test_origin_own_allowed(client):
 
 
 def test_body_too_large_413(client):
-    r = client.post("/", content=b"x" * (main.MAX_BODY_BYTES + 1),
-                    headers={"Content-Type": "application/json"})
+    r = client.post(
+        "/",
+        content=b"x" * (main.MAX_BODY_BYTES + 1),
+        headers={"Content-Type": "application/json"},
+    )
     assert r.status_code == 413
 
 
 def test_body_invalid_json_422(client):
-    r = client.post("/", content=b"{not json",
-                    headers={"Content-Type": "application/json"})
+    r = client.post(
+        "/", content=b"{not json", headers={"Content-Type": "application/json"}
+    )
     assert r.status_code == 422
 
 
 def test_signals_body_lands_in_create(client):
-    r = client.post("/", content=json.dumps({"signals": {"webdriver": False}}),
-                    headers={"Content-Type": "application/json"})
+    r = client.post(
+        "/",
+        content=json.dumps({"signals": {"webdriver": False}}),
+        headers={"Content-Type": "application/json"},
+    )
     assert r.status_code == 200
     assert client.fake_calls["args"]["signals"] == {"webdriver": False}
 
 
 def test_rate_limit_429(client, monkeypatch):
     monkeypatch.setattr(main, "TRIGGER_MAX_PER_WINDOW", 2)
-    assert client.post("/").status_code == 200   # 1. zaehlt
-    assert client.post("/").status_code == 200   # 2. zaehlt
-    assert client.post("/").status_code == 429   # 3. ueber Limit
+    assert client.post("/").status_code == 200  # 1. zaehlt
+    assert client.post("/").status_code == 200  # 2. zaehlt
+    assert client.post("/").status_code == 429  # 3. ueber Limit
 
 
 def test_create_failure_is_503_not_500(client, monkeypatch):
@@ -112,11 +127,13 @@ def test_create_failure_is_503_not_500(client, monkeypatch):
 
 # --- Review Runde 2: Mid-Stream-413, invalid Content-Length, Eviction ---
 
+
 def test_body_too_large_mid_stream_413(client):
     # chunked (kein Content-Length): der Stream-Read muss mitten drin 413 liefern
     def gen():
         yield b"x" * 9000
-        yield b"x" * 9000   # > 16 kB im zweiten Chunk
+        yield b"x" * 9000  # > 16 kB im zweiten Chunk
+
     r = client.post("/", content=gen(), headers={"Content-Type": "application/json"})
     assert r.status_code == 413
 

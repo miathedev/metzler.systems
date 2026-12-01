@@ -52,7 +52,7 @@ LOAD_K6_RESOURCES = _env_str(
 # diese Caps clamped; die Env-Defaults (LOAD_RATE/LOAD_DURATION_S) gelten fuer
 # Button/CLI und duerfen vom Operator bewusst hoeher gesetzt werden.
 OVERRIDE_DURATION_MAX_S = 600  # max 10 min pro Per-Run-Override
-OVERRIDE_RATE_MAX = 2000       # max 2000 rps pro Per-Run-Override
+OVERRIDE_RATE_MAX = 2000  # max 2000 rps pro Per-Run-Override
 # In-App Rate-Limit fuer POST / (pro Client-IP, Sliding Window): mehr als
 # TRIGGER_MAX_PER_WINDOW Starts innerhalb von TRIGGER_WINDOW_S -> 429.
 TRIGGER_WINDOW_S = 600
@@ -64,7 +64,8 @@ MAX_BODY_BYTES = 16 * 1024
 # Origin-Header bleiben erlaubt). Dev-Cluster antwortet auf einem Port
 # (https://metzler.systems:8443) und kommt dort per LOAD_ALLOWED_ORIGINS dazu.
 ALLOWED_ORIGINS = _env_origins(
-    os.environ.get("LOAD_ALLOWED_ORIGINS", "") or "https://metzler.systems")
+    os.environ.get("LOAD_ALLOWED_ORIGINS", "") or "https://metzler.systems"
+)
 
 
 def clamp_int(v, lo: int, hi: int, default: int) -> int:

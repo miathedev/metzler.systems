@@ -39,8 +39,9 @@ spec:
           protocol: UDP
         - port: 53
           protocol: TCP
-    # K8s-API (pods list, siehe rbac.yaml) ueber den `kubernetes`-Service
-    # (default-Namespace, keine Pod-IPs — deshalb ipBlock statt namespaceSelector).
+    # K8s-API (pods/hpa/vpa list + deployment get, siehe rbac.yaml) ueber den
+    # `kubernetes`-Service (default-Namespace, keine Pod-IPs — deshalb ipBlock
+    # statt namespaceSelector).
     # CIDRs/Ports aus values (networkPolicy.k8sApiCIDRs/k8sApiPorts): in prod auf
     # die API-Endpunkt-IP des Clusters einschraenken (siehe
     # flux/cluster/infomaniak/releases.yaml), dev/kind behaelt 0.0.0.0/0.

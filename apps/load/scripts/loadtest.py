@@ -27,8 +27,9 @@ import urllib.request
 
 
 def _req(ctx, method, url):
-    r = urllib.request.Request(url, method=method,
-                               headers={"Accept": "application/json"})
+    r = urllib.request.Request(
+        url, method=method, headers={"Accept": "application/json"}
+    )
     try:
         with urllib.request.urlopen(r, context=ctx, timeout=15) as resp:
             return resp.status, json.loads(resp.read().decode())
@@ -41,14 +42,24 @@ def _req(ctx, method, url):
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__,
-                                 formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--base-url", default="https://metzler.systems",
-                    help="Basis-URL ohne Pfad (default: prod)")
-    ap.add_argument("--cacert", default=None,
-                    help="CA fuer selbstsigniertes Cert (kind: dev/certs/rootCA.pem)")
-    ap.add_argument("--insecure", action="store_true",
-                    help="TLS-Verifikation abschalten (nur lokaler Test)")
+    ap = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    ap.add_argument(
+        "--base-url",
+        default="https://metzler.systems",
+        help="Basis-URL ohne Pfad (default: prod)",
+    )
+    ap.add_argument(
+        "--cacert",
+        default=None,
+        help="CA fuer selbstsigniertes Cert (kind: dev/certs/rootCA.pem)",
+    )
+    ap.add_argument(
+        "--insecure",
+        action="store_true",
+        help="TLS-Verifikation abschalten (nur lokaler Test)",
+    )
     ap.add_argument("--poll", type=float, default=2.0, help="Poll-Intervall in s")
     args = ap.parse_args()
 
@@ -69,9 +80,12 @@ def main() -> int:
         print(f"POST {base}/ -> HTTP {code}: {body}", file=sys.stderr)
         return 1
     else:
-        print(f"POST {base}/ -> 200: run gestartet "
-              f"({body.get('rate')} rps, {body['duration_s']}s, "
-              f"VUs {body.get('vus')}/{body.get('max_vus')})", flush=True)
+        print(
+            f"POST {base}/ -> 200: run gestartet "
+            f"({body.get('rate')} rps, {body['duration_s']}s, "
+            f"VUs {body.get('vus')}/{body.get('max_vus')})",
+            flush=True,
+        )
 
     while True:
         time.sleep(args.poll)
@@ -80,14 +94,18 @@ def main() -> int:
             print(f"GET status -> HTTP {code}: {st}", file=sys.stderr)
             return 1
         if st.get("state") == "running":
-            print(f"running: job {st.get('job')} ({st.get('job_state')}), "
-                  f"{st['remaining_s']:.0f}s verbleibend, "
-                  f"Ziel-Rate {st.get('rate')} rps",
-                  flush=True)
+            print(
+                f"running: job {st.get('job')} ({st.get('job_state')}), "
+                f"{st['remaining_s']:.0f}s verbleibend, "
+                f"Ziel-Rate {st.get('rate')} rps",
+                flush=True,
+            )
         else:
-            print(f"idle: letzter Run job {st.get('job')} -> {st.get('job_state')} "
-                  f"(k6-Summary siehe `kubectl logs -n website job/<name>`)",
-                  flush=True)
+            print(
+                f"idle: letzter Run job {st.get('job')} -> {st.get('job_state')} "
+                f"(k6-Summary siehe `kubectl logs -n website job/<name>`)",
+                flush=True,
+            )
             return 0
 
 
