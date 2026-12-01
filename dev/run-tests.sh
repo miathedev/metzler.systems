@@ -118,10 +118,11 @@ suite_hugo() {
     echo "  hugo oder site/node_modules fehlt — Suite uebersprungen"
     return 2
   fi
-  # node_modules/.bin liefert die Tailwind-CLI fuer den Build.
+  # node_modules liefert das Vendor-CSS (muicss) und echarts fuers js.Build —
+  # kein externes CLI mehr auf dem PATH noetig.
   (
     cd "$DEV_REPO_ROOT/site" &&
-    PATH="$PWD/node_modules/.bin:$PATH" hugo --minify >/dev/null
+    hugo --minify >/dev/null
   )
 }
 

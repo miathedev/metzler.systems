@@ -1,0 +1,66 @@
+{{/* live-metrics.html: Live-Metrics-Konsole der Startseite (Section #live).
+     Rendert die Konsole (flach, ohne Card), die JS-Bundles (js.Build, echarts
+     tree-shaken) kommen von
+     assets/js/live-metrics.js und assets/js/load-panel.js. Klassen sind eigene
+     lm- und lp-Klassen aus custom.css, Daten kommen per data-Attributen von
+     site.Params.live. */}}
+{{- $live := site.Params.live -}}
+{{- $js := resources.Get "js/live-metrics.js" -}}
+{{- if $js -}}
+{{- $js = $js | js.Build (dict "format" "iife" "minify" hugo.IsProduction "target" "es2020") -}}
+{{- if hugo.IsProduction }}{{ $js = $js | resources.Fingerprint "sha256" }}{{ end -}}
+<script defer src="{{ $js.RelPermalink }}"{{ if hugo.IsProduction }} integrity="{{ $js.Data.Integrity }}"{{ end }}></script>
+{{- end -}}
+{{- $js2 := resources.Get "js/load-panel.js" -}}
+{{- if $js2 -}}
+{{- $js2 = $js2 | js.Build (dict "format" "iife" "minify" hugo.IsProduction "target" "es2020") -}}
+{{- if hugo.IsProduction }}{{ $js2 = $js2 | resources.Fingerprint "sha256" }}{{ end -}}
+<script defer src="{{ $js2.RelPermalink }}"{{ if hugo.IsProduction }} integrity="{{ $js2.Data.Integrity }}"{{ end }}></script>
+{{- end -}}
+
+<section id="live" class="section wrap">
+  <header class="section-head">
+    <h2>Live metrics</h2>
+  </header>
+
+  <div
+    id="lm-root"
+    class="lm-panel"
+    data-endpoint="{{ $live.endpoint }}"
+    data-poll="{{ $live.poll_seconds }}"
+    data-window="{{ $live.window_seconds }}"
+  >
+    <div class="lm-stations-row">
+      <div id="lm-stations"></div>
+    </div>
+
+    {{- $wl := printf "%d s" $live.window_seconds -}}
+    {{- if ge $live.window_seconds 120 }}{{ $wl = printf "%d min" (div $live.window_seconds 60) }}{{ end -}}
+    <div class="lm-chart-inset">
+      <div class="lm-chart-head">
+        <div id="lm-legend"></div>
+        <span class="lm-window">last {{ $wl }}</span>
+      </div>
+      <div id="lm-chart" class="lm-chart"></div>
+    </div>
+
+    <div
+      id="lp-root"
+      class="lp-root"
+      data-load="{{ $live.load_endpoint }}"
+      data-auto-duration="90"
+      data-auto-rate="500"
+    >
+      <div class="lp-actions">
+        <button id="lp-btn" type="button" class="mui-btn mui-btn--raised mui-btn--primary lp-btn">start k6 run (5 min)</button>
+      </div>
+      <div id="lp-live" class="lp-live hidden">
+        <div id="lp-count" class="lp-count">--:--</div>
+        <div class="lp-track">
+          <div id="lp-bar" class="lp-bar"></div>
+        </div>
+      </div>
+      <div id="lp-metrics" class="lp-metrics hidden"></div>
+    </div>
+  </div>
+</section>

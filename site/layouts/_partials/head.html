@@ -1,0 +1,22 @@
+{{/* head.html: <head> mit Meta, md-Mirror als <link rel="alternate"> und den CSS-Assets
+     (mui.min.css als Vendor-CSS aus node_modules, danach custom.css mit dem eigenen Theme). */}}
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+{{- $pageTitle := site.Title -}}
+{{- if and .Title (not .IsHome) }}{{ $pageTitle = printf "%s | %s" .Title site.Title }}{{ end -}}
+<title>{{ $pageTitle }}</title>
+{{- $desc := .Description | default site.Params.description }}
+{{- with $desc }}<meta name="description" content="{{ . }}">{{ end }}
+{{- $title := .Title | default site.Title -}}
+{{- if .IsHome }}<link rel="alternate" type="text/plain" href="{{ "llms.txt" | absURL }}" title="llms.txt">{{ end -}}
+{{- range .AlternativeOutputFormats -}}
+{{- if eq .Name "md" }}<link rel="alternate" type="{{ .MediaType.Type }}" href="{{ .Permalink }}" title="{{ $title }} (Markdown)">{{ end -}}
+{{- end -}}
+{{- /* mui.css (unminified) aus dem Vendor-Mount, minify/fingerprint macht Hugo */ -}}
+{{- $mui := resources.Get "css/vendor/mui.css" -}}
+{{- $custom := resources.Get "css/custom.css" -}}
+{{- if hugo.IsProduction }}{{ $mui = $mui | minify | resources.Fingerprint "sha256" }}{{ $custom = $custom | minify | resources.Fingerprint "sha256" }}{{ end -}}
+<link rel="stylesheet" href="{{ $mui.RelPermalink }}"{{ if hugo.IsProduction }} integrity="{{ $mui.Data.Integrity }}"{{ end }}>
+<link rel="stylesheet" href="{{ $custom.RelPermalink }}"{{ if hugo.IsProduction }} integrity="{{ $custom.Data.Integrity }}"{{ end }}>

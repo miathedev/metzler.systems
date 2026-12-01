@@ -1,0 +1,4 @@
+{{- /* email-img.html: E-Mail-Adresse als Bild rendern (Spam-Schutz). Die Adresse selbst darf
+       nirgends im Site-Quelltext oder Output als Text stehen. Wird vom shortcode email benutzt. */ -}}
+{{- $f := .img | default "mia" -}}
+<img class="email-img" src="/images/email-{{ $f }}.png" alt="E-mail address" />

@@ -1,8 +1,10 @@
 # middleware.yaml: Security-Header fuer die statische Site — HSTS (TLS ist per
-# cert-manager immer an), nosniff, Referrer-Policy, X-Frame-Options DENY und
-# CSP. Die CSP erlaubt 'unsafe-inline' fuer script/style, weil HugoBlox Inline-
-# Styles und einen Inline-Script-Block rendert; externe Skripte bleiben auf
-# 'self' beschraenkt. frame-src erlaubt das Bandcamp-Embed im Blog.
+# cert-manager immer an), nosniff, Referrer-Policy no-referrer (externe Links
+# geben keine Herkunft mehr preis, siehe privacy.md), X-Frame-Options DENY und
+# CSP. Das eigene Hugo-Theme rendert keine Inline-Skripte/-Styles (JS kommt als
+# js.Build-Bundle, Styles nur aus custom.css), deshalb bleibt script-src und
+# style-src auf 'self' beschraenkt. Externe Fonts gibt es nicht (System-Fonts).
+# frame-src erlaubt das Bandcamp-Embed (Shortcode layouts/_shortcodes/bandcamp.html).
 apiVersion: traefik.io/v1alpha1
 kind: Middleware
 metadata:
@@ -14,6 +16,6 @@ spec:
     customResponseHeaders:
       Strict-Transport-Security: "max-age=31536000; includeSubDomains"
       X-Content-Type-Options: "nosniff"
-      Referrer-Policy: "strict-origin-when-cross-origin"
+      Referrer-Policy: "no-referrer"
       X-Frame-Options: "DENY"
-      Content-Security-Policy: "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data:; font-src 'self' https://fonts.gstatic.com data:; connect-src 'self'; frame-src https://bandcamp.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
+      Content-Security-Policy: "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-src https://bandcamp.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"

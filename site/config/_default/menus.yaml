@@ -1,20 +1,12 @@
-# Navigation Links
-#   To link a homepage section, use a hash `#` followed by the section ID.
-#   The weight parameter defines the order that the links appear.
+# menus.yaml: Hauptnavigation im Header (layouts/_partials/header.html)
 
 main:
-  - name: About
-    url: /about/
-    weight: 5
   - name: Live
     url: /#live
     weight: 8
   - name: Experience
     url: /#experience
     weight: 30
-  - name: Contact
-    url: /#contact
-    weight: 50
   - name: Links
     url: /links/
     weight: 60

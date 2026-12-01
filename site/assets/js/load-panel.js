@@ -19,8 +19,9 @@
  *    (Anfangsbesuch bei laufendem Run genauso wie neu gestarteter Run).
  *
  * Skalierung der website sieht man als Step in der pods-Linie des Charts oben.
- * API-Daten landen nur via textContent, nie via innerHTML. Alle Tailwind-Klassen
- * sind volle Literale (Source-Scanner), dynamische Werte via Inline-Styles.
+ * API-Daten landen nur via textContent, nie via innerHTML. Klassen sind eigene
+ * lp-* Klassen aus custom.css (kein Utility-Framework mehr), dynamische Werte
+ * via Inline-Styles.
  */
 (function () {
   "use strict";
@@ -105,7 +106,7 @@
   }
 
   function fmtInt(n) {
-    return isFinite(n) ? Math.round(n).toLocaleString("de-DE") : "-";
+    return isFinite(n) ? Math.round(n).toLocaleString("en-US") : "-";
   }
 
   function fmtBytes(b) {
@@ -113,7 +114,7 @@
     var u = ["B", "kB", "MB", "GB", "TB"];
     var i = 0;
     while (b >= 1000 && i < u.length - 1) { b /= 1000; i++; }
-    return b.toLocaleString("de-DE", { maximumFractionDigits: i ? 1 : 0 }) + " " + u[i];
+    return b.toLocaleString("en-US", { maximumFractionDigits: i ? 1 : 0 }) + " " + u[i];
   }
 
   // ---- paint ----
@@ -122,8 +123,8 @@
   // keine Cards-in-Cards, keine Animationen)
   function metricCell(label, value, fmt) {
     var cell = el("div");
-    cell.appendChild(el("div", "font-mono text-xs text-gray-500", label));
-    cell.appendChild(el("div", "mt-1 font-mono text-2xl font-medium tabular-nums text-gray-900 dark:text-gray-100", fmt(value)));
+    cell.appendChild(el("div", "lp-metric-label", label));
+    cell.appendChild(el("div", "lp-metric-value", fmt(value)));
     return cell;
   }
 

@@ -1,15 +1,689 @@
-/* Alle Cards kantig: Tailwind v4 radius tokens auf 0 setzen.
-   Die rounded-* Utilities loesen border-radius ueber var(--radius-*) auf,
-   dieses File wird nach dem Theme-CSS geladen und gewinnt damit die Kaskade.
-   rounded-full (LEDs, Avatare) bleibt rund — dafuer gibt es keinen radius-Token. */
+/* custom.css: eigenes Theme von metzler.systems. Wird nach dem Vendor-CSS
+   mui.min.css (MUI CSS aus node_modules) geladen und gewinnt die Kaskade.
+   Palette "Retro-Modernist": Off-White #FAF9F6 als Flaeche, Rust #B7410E als
+   einziger Akzent, warme Graphit-Neutrals, Haarlinien statt Shadows, 4px-Raster,
+   kantige Radien (editorial), light-only. Keine Verlaeufe, Glows, Pills. */
+
 :root {
-  --radius: 0;
-  --radius-xs: 0;
-  --radius-sm: 0;
-  --radius-md: 0;
-  --radius-lg: 0;
-  --radius-xl: 0;
-  --radius-2xl: 0;
-  --radius-3xl: 0;
-  --radius-4xl: 0;
+  --bg: #FAF9F6;
+  --surface: #FFFFFF;
+  --inset: #F0EDE6;
+  --ink: #211D19;
+  --ink-2: #5F574E;
+  --ink-3: #6E655B;
+  --accent: #B7410E;
+  --accent-deep: #8F330B;
+  --hairline: rgba(33, 29, 25, 0.14);
+  --hairline-soft: rgba(33, 29, 25, 0.07);
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+a {
+  color: var(--accent-deep);
+  text-decoration: underline;
+  text-decoration-color: var(--hairline);
+  text-underline-offset: 2px;
+}
+
+a:hover {
+  color: var(--accent);
+}
+
+/* Chrome-Links (Nav, Brand, Footer, Skip-Link) bleiben ohne Unterstrich */
+.nav-list a,
+.brand,
+.site-footer a,
+.skip-link {
+  text-decoration: none;
+}
+
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Maus-Fokus (Klick) soll keinen Ring zeigen, nur Tastatur */
+a:focus:not(:focus-visible) {
+  outline: none;
+}
+
+::selection {
+  background: rgba(183, 65, 14, 0.18);
+}
+
+/* ---- MUI-CSS-Ueberschreibungen: Material-Defaults auf die Palette umbiegen ---- */
+
+.mui-appbar {
+  background-color: var(--bg);
+  color: var(--ink);
+  box-shadow: none;
+}
+
+.mui-btn {
+  border-radius: 0;
+  text-transform: none;
+  letter-spacing: normal;
+  /* Vendor setzt transition: all + margin 6px 0 — Hausstil: nur benannte
+     Properties, 4px-Raster */
+  transition: background-color 0.15s ease, color 0.15s ease;
+  margin: 0;
+}
+
+.mui-btn--raised {
+  box-shadow: none;
+}
+
+/* Vendor-:active-Schatten auf raised aushebeln */
+.mui-btn--raised:active {
+  box-shadow: none;
+}
+
+.mui-btn--primary,
+.mui-btn--accent {
+  background-color: var(--accent);
+  color: #FFFFFF;
+}
+
+.mui-btn--primary:hover,
+.mui-btn--primary:focus,
+.mui-btn--accent:hover,
+.mui-btn--accent:focus {
+  background-color: var(--accent-deep);
+}
+
+/* Vendor-:active ist Material-Blau, disabled:hover ebenso — beides auf Rust */
+.mui-btn--primary:active,
+.mui-btn--accent:active {
+  background-color: var(--accent-deep);
+}
+
+.mui-btn--primary:disabled,
+.mui-btn--primary:disabled:hover,
+.mui-btn--primary:disabled:focus,
+.mui-btn--primary:disabled:active {
+  background-color: var(--accent);
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ---- Raster und Grundlayout ---- */
+
+.wrap {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding-left: 24px;
+  padding-right: 24px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Skip-Link: visuell versteckt, bei Tastatur-Fokus sichtbar (per transform, nie top animieren) */
+.skip-link {
+  position: absolute;
+  left: 24px;
+  top: 8px;
+  z-index: 20;
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  padding: 8px 16px;
+  color: var(--accent-deep);
+  text-decoration: none;
+  transform: translateY(-200%);
+  transition: transform 0.15s ease;
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
+
+/* ---- Header / Footer ---- */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.header-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+  min-height: 56px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.brand {
+  font-family: var(--serif);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.nav-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin-left: auto;
+}
+
+.nav-list a {
+  color: var(--ink-2);
+  text-decoration: none;
+  font-size: 15px;
+  padding: 4px 0;
+}
+
+.nav-list a:hover {
+  color: var(--accent-deep);
+}
+
+.site-footer {
+  border-top: 1px solid var(--hairline);
+  margin-top: 64px;
+  padding: 24px 0;
+  color: var(--ink-3);
+  font-size: 14px;
+}
+
+.footer-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  justify-content: space-between;
+}
+
+.site-footer a {
+  color: var(--ink-2);
+  text-decoration: none;
+}
+
+.site-footer a:hover {
+  color: var(--accent-deep);
+}
+
+/* ---- Startseite: Hero und Sections ---- */
+
+.hero {
+  padding-top: 96px;
+  padding-bottom: 64px;
+}
+
+/* asymmetrischer Split: Text links, Portrait rechts (>= halbe Breite), mobil stapelt */
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 48px;
+  align-items: center;
+}
+
+.hero-portrait {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--hairline);
+}
+
+.hero-name {
+  font-family: var(--serif);
+  font-size: 56px;
+  line-height: 1.05;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin: 0 0 8px;
+}
+
+/* Rolle als Lead unter der Headline, kein Eyebrow-Label darueber */
+.hero-role {
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--accent-deep);
+  margin: 0 0 24px;
+}
+
+.hero-bio {
+  max-width: 640px;
+  font-size: 18px;
+  color: var(--ink-2);
+  margin: 0 0 24px;
+}
+
+.hero-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin: 0;
+  font-size: 15px;
+}
+
+.hero-links-sep {
+  color: var(--ink-3);
+}
+
+.section {
+  padding-top: 48px;
+  padding-bottom: 48px;
+}
+
+.section-head {
+  margin-bottom: 32px;
+}
+
+.section-head h2 {
+  font-family: var(--serif);
+  font-size: 32px;
+  font-weight: 600;
+  margin: 0;
+}
+
+/* ---- Experience-Liste ---- */
+
+.xp-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--hairline);
+}
+
+.xp-item {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  gap: 24px;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--hairline-soft);
+}
+
+.xp-when {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--ink-3);
+  padding-top: 4px;
+  white-space: nowrap;
+}
+
+.xp-role {
+  font-size: 18px;
+  font-weight: 500;
+  margin: 0 0 4px;
+}
+
+.xp-loc {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--ink-3);
+  margin: 0 0 8px;
+}
+
+.xp-summary {
+  font-size: 15px;
+}
+
+.xp-summary p {
+  margin: 0 0 8px;
+}
+
+.xp-summary ul {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.xp-summary li {
+  margin-bottom: 4px;
+}
+
+/* ---- Reguläre Seiten (about, links, privacy, search) ---- */
+
+.page {
+  padding-top: 48px;
+  padding-bottom: 64px;
+}
+
+.page-title {
+  font-family: var(--serif);
+  font-size: 40px;
+  font-weight: 600;
+  margin: 0 0 8px;
+}
+
+.page-desc {
+  color: var(--ink-2);
+  margin: 0 0 32px;
+  max-width: 640px;
+}
+
+.page-content {
+  max-width: 720px;
+}
+
+.page-content h2 {
+  font-family: var(--serif);
+  font-size: 26px;
+  font-weight: 600;
+  margin: 40px 0 12px;
+}
+
+.page-content h3 {
+  font-size: 18px;
+  font-weight: 500;
+  margin: 32px 0 8px;
+}
+
+.page-content p,
+.page-content ul,
+.page-content ol {
+  margin: 0 0 16px;
+}
+
+.page-content ul,
+.page-content ol {
+  padding-left: 20px;
+}
+
+.page-content li {
+  margin-bottom: 8px;
+}
+
+.page-content table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 0 0 16px;
+  font-size: 15px;
+}
+
+.page-content th,
+.page-content td {
+  border-bottom: 1px solid var(--hairline-soft);
+  padding: 8px 16px 8px 0;
+  text-align: left;
+  vertical-align: top;
+}
+
+.page-content th {
+  font-weight: 500;
+  color: var(--ink-2);
+  border-bottom-color: var(--hairline);
+}
+
+.page-content code {
+  font-family: var(--mono);
+  font-size: 0.9em;
+  background: var(--inset);
+  padding: 2px 6px;
+}
+
+.page-content pre {
+  background: var(--inset);
+  border: 1px solid var(--hairline-soft);
+  padding: 16px;
+  overflow-x: auto;
+  margin: 0 0 16px;
+}
+
+.page-content pre code {
+  background: none;
+  padding: 0;
+}
+
+.page-content blockquote {
+  border-left: 2px solid var(--accent);
+  margin: 0 0 16px;
+  padding: 4px 0 4px 16px;
+  color: var(--ink-2);
+}
+
+.page-content img {
+  max-width: 100%;
+  height: auto;
+}
+
+.page-list {
+  list-style: none;
+  padding: 0;
+  margin: 24px 0 0;
+}
+
+.page-list li {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--hairline-soft);
+}
+
+.email-img {
+  height: 1.15em;
+  width: auto;
+  vertical-align: -0.18em;
+}
+
+/* Bandcamp-Embed: Inline-Style vermieden, damit die CSP style-src 'self' bleibt */
+.bandcamp-embed {
+  border: 0;
+  width: 100%;
+  height: 120px;
+}
+
+/* ---- Live-Metrics-Konsole (Klassen auch in live-metrics.js / load-panel.js) ---- */
+
+/* Konsole bewusst ohne Card: flach auf der Seitenflaeche, nur Haarlinien
+   zwischen den Zeilen, der Chart traegt als einziger Moment das Inset */
+.lm-panel {
+  padding: 0;
+}
+
+.lm-stations-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  padding-bottom: 16px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--hairline-soft);
+}
+
+.lm-station {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 12px;
+  transition: opacity 0.4s ease;
+}
+
+.lm-chip-name {
+  font-weight: 500;
+  color: var(--accent);
+}
+
+.lm-chip-pods {
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-3);
+}
+
+/* offline wird nur gedimmt, kein Status-Text (Hausstil) */
+#lm-root.lm-offline .lm-station {
+  opacity: 0.4;
+}
+
+.lm-chart-inset {
+  background: var(--inset);
+  border: 1px solid var(--hairline-soft);
+  padding: 16px;
+}
+
+.lm-chart-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin-bottom: 8px;
+  font-family: var(--mono);
+  font-size: 12px;
+  /* auf dem Inset (#F0EDE6) braucht es die dunklere Stufe fuer 4.5:1 Kontrast */
+  color: var(--ink-2);
+}
+
+.lm-legend-item {
+  display: inline-flex;
+  align-items: center;
+  margin-right: 20px;
+}
+
+.lm-legend-label {
+  font-weight: 500;
+  color: var(--accent);
+}
+
+.lm-sw {
+  display: inline-block;
+  width: 16px;
+  height: 0;
+  margin-right: 8px;
+  vertical-align: middle;
+  border-top: 2px solid var(--accent);
+}
+
+.lm-legend-meta {
+  color: var(--ink-2);
+}
+
+.lm-chart {
+  height: 208px;
+  width: 100%;
+}
+
+.lp-root {
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--hairline-soft);
+}
+
+.lp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.lp-btn {
+  font-family: var(--mono);
+  font-size: 13px;
+}
+
+.lp-live {
+  margin-top: 24px;
+}
+
+.lp-count {
+  font-family: var(--mono);
+  font-size: 40px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+
+.lp-track {
+  margin-top: 12px;
+  height: 4px;
+  width: 100%;
+  background: var(--hairline-soft);
+}
+
+.lp-bar {
+  height: 100%;
+  width: 0;
+  background: var(--accent);
+}
+
+.lp-metrics {
+  margin-top: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 40px;
+}
+
+.lp-metric-label {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.lp-metric-value {
+  margin-top: 4px;
+  font-family: var(--mono);
+  font-size: 24px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+/* ---- Motion: kein Loop, nur State-Uebergaenge; reduced-motion killt alles ---- */
+
+@media (min-width: 640px) {
+  .lp-count {
+    font-size: 48px;
+  }
+
+  .lm-chart {
+    height: 256px;
+  }
+}
+
+/* 64px-Name erst ab dem Split (860px), darunter stapelt der Hero */
+@media (min-width: 860px) {
+  .hero-name {
+    font-size: 64px;
+  }
+}
+
+@media (max-width: 860px) {
+  .hero-grid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  /* Portrait nicht ueber die native Aufloesung (400px) hochskalieren */
+  .hero-portrait {
+    max-width: 400px;
+    margin-inline: auto;
+  }
+}
+
+@media (max-width: 720px) {
+  .hero {
+    padding-top: 64px;
+  }
+
+  .hero-name {
+    font-size: 40px;
+  }
+
+  .xp-item {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
 }

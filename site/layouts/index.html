@@ -1,0 +1,47 @@
+{{/* index.html: Startseite — Hero, Experience, dann die Live-Metrics-Konsole
+     am Ende. Hero/Experience rendern aus data/profile.yaml, die Konsole aus
+     site.Params.live (Daten kommen zur Laufzeit von der metrics API). */}}
+{{ define "main" }}
+{{- $p := hugo.Data.profile -}}
+<section class="hero wrap">
+  <div class="hero-grid">
+    <div class="hero-text">
+      <h1 class="hero-name">{{ $p.name }}</h1>
+      <p class="hero-role">{{ site.Params.tagline }}</p>
+      <div class="hero-bio">{{ $p.bio | markdownify }}</div>
+      <p class="hero-links">
+        {{- range $i, $l := $p.links }}{{ if $i }}<span class="hero-links-sep" aria-hidden="true">/</span>{{ end }}<a href="{{ $l.url }}">{{ $l.label }}</a>{{ end -}}
+      </p>
+    </div>
+    {{- with $p.portrait -}}
+    {{- $img := (resources.Get .).Process "fill 640x640 center webp q90" -}}
+    {{- if hugo.IsProduction }}{{ $img = $img | resources.Fingerprint "sha256" }}{{ end -}}
+    {{- /* SRI auf <img> ist inert (Browser pruefen nur link/script), deshalb kein integrity-Attribut hier */ -}}
+    <img class="hero-portrait" src="{{ $img.RelPermalink }}" width="{{ $img.Width }}" height="{{ $img.Height }}" alt="Portrait of {{ $p.name }}" />
+    {{- end }}
+  </div>
+</section>
+
+<section id="experience" class="section wrap">
+  <header class="section-head">
+    <h2>Experience</h2>
+  </header>
+  <ol class="xp-list">
+    {{- range $p.experience }}
+    <li class="xp-item">
+      <div class="xp-when">
+        {{ (time .start).Format "Jan 2006" }} - {{ if .end }}{{ (time .end).Format "Jan 2006" }}{{ else }}present{{ end }}
+      </div>
+      <div class="xp-body">
+        <h3 class="xp-role">{{ .role }}, {{ .org }}</h3>
+        {{ with .location }}<p class="xp-loc">{{ . }}</p>{{ end }}
+        <div class="xp-summary">{{ .summary | markdownify }}</div>
+      </div>
+    </li>
+    {{- end }}
+  </ol>
+</section>
+
+{{ partial "live-metrics.html" . }}
+
+{{ end }}

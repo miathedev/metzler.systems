@@ -11,12 +11,14 @@
  * "lm-run-start" (Detail: startedAt in ms). Dann wird der dataZoom so gesetzt,
  * dass das Fenster am Run-Start beginnt; die rechte Kante bleibt live.
  *
- * Design (verbindlicher Hausstil des Projekts): Site-Card als Panel, der Chart
- * als schwarzes Inset darin. Keine Pills, keine Separatoren, keine Animationen,
- * keine Status-Texte und LED-Punkte — offline wird nur gedimmt. Akzent Amber
- * (Site-Primary) fuer Chip und Linie. Bundled mit Hugo js.Build (echarts/core, tree-shaken). Alle
- * Tailwind-Klassen sind volle Literale, damit der Source-Scanner sie findet;
- * API-Daten landen nur via textContent, nie via innerHTML.
+ * Design (verbindlicher Hausstil des Projekts): Konsole flach auf der
+ * Seitenflaeche (keine Card), Haarlinien zwischen den Zeilen, der Chart als
+ * warmes Inset darin. Keine Pills, keine Separatoren,
+ * keine Animationen, keine Status-Texte und LED-Punkte — offline wird nur
+ * gedimmt. Akzent Rust (#B7410E) fuer Chip und Linie. Klassen sind eigene
+ * lm-* Klassen aus custom.css (kein Utility-Framework mehr). Bundled mit Hugo
+ * js.Build (echarts/core, tree-shaken); API-Daten landen nur via textContent,
+ * nie via innerHTML.
  */
 import * as echarts from "echarts/core";
 import { LineChart } from "echarts/charts";
@@ -42,10 +44,10 @@ echarts.use([LineChart, GridComponent, DataZoomComponent, CanvasRenderer]);
   var legendEl = document.getElementById("lm-legend");
   var chartEl = document.getElementById("lm-chart");
 
-  var ACCENT = "#fbbf24"; // Site-Primary Amber
-  var INK = "#7a8296"; // muted text on ink surface
-  var AXIS_LINE = "rgba(255,255,255,0.14)";
-  var GRID_LINE = "rgba(255,255,255,0.05)";
+  var ACCENT = "#B7410E"; // Site-Akzent Rust
+  var INK = "#6E655B"; // Achsen/Labels: 4.89:1 auf dem Inset #F0EDE6, 5.43:1 auf Seite
+  var AXIS_LINE = "rgba(33,29,25,0.16)";
+  var GRID_LINE = "rgba(33,29,25,0.07)";
   var MONO = "monospace";
 
   var chartData = []; // [[t_ms, podCount]]
@@ -66,10 +68,9 @@ echarts.use([LineChart, GridComponent, DataZoomComponent, CanvasRenderer]);
   // Station als kompakter Inline-Chip: Name in Akzentfarbe + Pod-Anzahl.
   // children-Reihenfolge: [name, pods] — bewusst kein LED-Punkt.
   function buildChip() {
-    var c = el("div", "lm-station inline-flex items-center gap-2 font-mono text-xs");
-    var name = el("span", "font-medium", "website");
-    name.style.color = ACCENT;
-    var pods = el("span", "tabular-nums text-gray-400", "-");
+    var c = el("div", "lm-station lm-chip");
+    var name = el("span", "lm-chip-name", "website");
+    var pods = el("span", "lm-chip-pods", "-");
     c.appendChild(name);
     c.appendChild(pods);
     return { el: c, pods: pods };
@@ -78,12 +79,10 @@ echarts.use([LineChart, GridComponent, DataZoomComponent, CanvasRenderer]);
   // Handgebautes HTML-Legende mit echtem Strich-Swatch
   function buildLegend() {
     if (!legendEl || legendEl.childNodes.length) return;
-    var item = el("span", "inline-flex items-center");
+    var item = el("span", "lm-legend-item");
     var sw = el("span", "lm-sw lm-sw-solid");
-    sw.style.borderTopColor = ACCENT;
-    var label = el("span", null, "website");
-    label.style.color = ACCENT;
-    var meta = el("span", "text-gray-500", " pods");
+    var label = el("span", "lm-legend-label", "website");
+    var meta = el("span", "lm-legend-meta", " pods");
     item.appendChild(sw);
     item.appendChild(label);
     item.appendChild(meta);
@@ -97,12 +96,12 @@ echarts.use([LineChart, GridComponent, DataZoomComponent, CanvasRenderer]);
       backgroundColor: "transparent",
       animation: false, // updates kommen im Poll-Takt, kein extra Tweening
       // bottom 64: Platz fuer Achsenlabels + Achsenname ueber dem Zoom-Slider
-      grid: { left: 44, right: 16, top: 30, bottom: 64 },
+      grid: { left: 44, right: 16, top: 32, bottom: 64 },
       xAxis: {
         type: "time",
         name: "time (UTC)",
         nameLocation: "middle",
-        nameGap: 26,
+        nameGap: 28,
         nameTextStyle: { color: INK, fontFamily: MONO, fontSize: 10 },
         axisLine: { lineStyle: { color: AXIS_LINE } },
         axisLabel: { color: INK, fontFamily: MONO, fontSize: 10, formatter: "{HH}:{mm}:{ss}" },
@@ -113,7 +112,7 @@ echarts.use([LineChart, GridComponent, DataZoomComponent, CanvasRenderer]);
           type: "value",
           name: "pods",
           nameLocation: "end",
-          nameGap: 6,
+          nameGap: 8,
           nameTextStyle: { color: INK, fontFamily: MONO, fontSize: 10 },
           min: 0,
           interval: 1,
@@ -131,16 +130,16 @@ echarts.use([LineChart, GridComponent, DataZoomComponent, CanvasRenderer]);
           height: 16,
           start: 0,
           end: 100,
-          borderColor: "rgba(255,255,255,0.12)",
-          backgroundColor: "rgba(255,255,255,0.03)",
-          fillerColor: "rgba(251,191,36,0.15)",
+          borderColor: "rgba(33,29,25,0.16)",
+          backgroundColor: "rgba(33,29,25,0.04)",
+          fillerColor: "rgba(183,65,14,0.16)",
           handleStyle: { color: ACCENT, borderColor: ACCENT },
           moveHandleStyle: { color: ACCENT },
           dataBackground: {
-            lineStyle: { color: "rgba(255,255,255,0.25)" },
-            areaStyle: { color: "rgba(255,255,255,0.06)" },
+            lineStyle: { color: "rgba(33,29,25,0.3)" },
+            areaStyle: { color: "rgba(33,29,25,0.08)" },
           },
-          textStyle: { color: INK, fontFamily: MONO, fontSize: 9 },
+          textStyle: { color: INK, fontFamily: MONO, fontSize: 10 },
         },
       ],
       series: [],

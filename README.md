@@ -8,7 +8,7 @@ Infrastructure as Code meiner Website: https://metzler.systems
 
 ## Was in diesem Repo lebt
 
-- `site/`: statische Hugo-Website (HugoBlox Developer Portfolio) mit Live-Metrics-Konsole auf der Startseite (pollt Pod-Metadaten per `/api/metrics/state`, gerendert mit ECharts)
+- `site/`: statische Hugo-Website (eigenes Theme auf MUI CSS, kein HugoBlox/Tailwind) mit Live-Metrics-Konsole auf der Startseite (pollt Pod-Metadaten per `/api/metrics/state`, gerendert mit ECharts)
 - `apps/metric/`: Metrics-API (FastAPI). Liefert Pod-Metadaten der website unter `/api/metrics/state`
 - `apps/load/`: Load-Service (FastAPI). Startet k6 als batch/v1-Job gegen die Website, damit der HPA-Skalierungsschritt als Stufe im Live-Graphen sichtbar wird
 - `charts/`: Helm-Charts fuer website, metric und load
@@ -135,7 +135,7 @@ dev/teardown.sh           # Cluster herunterfahren, kubectl-Kontext wiederherste
 Danach im Browser: https://metzler.systems/ (Live-Metrics-Konsole), https://metzler.systems/api/metrics/state, https://metzler.systems/api/load/status. Ist Host-Port 80/443 belegt, laufen die URLs stattdessen auf Port 8443 (gibt setup.sh aus).
 
 ## Quellen:
-* Hugo Template: https://github.com/HugoBlox/hugo-theme-developer-portfolio
+* CSS-Framework: MUI CSS https://www.muicss.com/ (Vendor-CSS aus dem npm-Paket `muicss`, umgefärbt in `site/assets/css/custom.css`)
 
 ## Pre-Commit-Hooks
 

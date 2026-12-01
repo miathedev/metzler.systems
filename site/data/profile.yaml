@@ -1,0 +1,73 @@
+# profile.yaml: Profil. Rendert Hero, Experience und Contact auf der
+# Startseite (layouts/index.html). Typography-Check beachten: ASCII + Diakritika, keine Semikola.
+
+name: Mia Metzler
+
+bio: |
+  DevOps and SRE with three years of Kubernetes in production.
+  Linux since childhood. I like platforms that fail over instead of failing.
+
+# Portrait im Hero der Startseite (assets/images/portrait.jpg, EXIF-frei,
+# wird von Hugo als webp neu encodiert und fingerprinted)
+portrait: images/portrait.jpg
+
+links:
+  - label: GitHub
+    url: https://github.com/miathedev
+  - label: LinkedIn
+    url: https://www.linkedin.com/in/mia-metzler/
+  - label: Bandcamp
+    url: https://mapaix.bandcamp.com/
+
+experience:
+  - role: Freelance Infrastructure Engineer
+    org: Leo Skull GmbH
+    location: Oldenburg, DE
+    start: '2025-08-01'
+    end: '2026-08-01'
+    summary: |
+      * Operation of the production cluster migrated from Google Cloud to self-hosted Kubernetes, as a freelance side activity alongside full-time employment
+      * Maintenance, consulting and support
+      * Tech stack: Kubernetes, Ansible, Bash, GitLab CI/CD
+  - role: System Engineer & DevOps Engineer
+    org: bpm consult ag
+    location: Hägendorf (SO), CH
+    start: '2024-04-01'
+    end: ''
+    summary: |
+      * Platform behind beeline, ERP & e-commerce for the book/media trade, 50+ online shops on Linux, KVM and InterSystems IRIS
+      * Lead Linux system administrator of the entire data centre, incl. incident response for critical outages
+      * Observability stack: Prometheus/Mimir, Loki, Alertmanager, OpenTelemetry, IPMI, data-driven root-cause analysis
+      * Highly available container platform with CI/CD, central logging and backups
+      * Security hardening: internal PKI with offline root CA, HashiCorp Vault, hardware-key MFA, credential rotation, blameless postmortems
+      * Tech stack: Linux, Ansible, Python, GitLab CI/CD, Prometheus, Grafana, Vault
+  - role: Infrastructure Engineer
+    org: Leo Skull GmbH
+    location: Oldenburg, DE
+    start: '2023-06-01'
+    end: '2024-03-01'
+    summary: |
+      * Migrated production infrastructure from Google Cloud to a cost-efficient self-hosted Kubernetes cluster
+      * HA SaaS environments with automated failover and load balancing, PHP/Laravel apps with RabbitMQ and MongoDB ported into the cluster
+      * Monitoring with Prometheus, Grafana, Loki, shift-left security scans in GitLab CI/CD
+      * Automation with Ansible and Bash, backend APIs in Python and PHP
+      * Architecture and operation of SD-WAN and corporate networks
+      * Tech stack: Kubernetes, Docker, Ansible, Bash, Python, GitLab CI/CD
+  - role: DevOps and Embedded Systems
+    org: engram GmbH
+    location: Bremen, DE
+    start: '2019-01-01'
+    end: '2023-01-31'
+    summary: |
+      * Migrated branch display systems (digital signage, customer guidance) from Windows to Linux, replacing costly Windows licences
+      * Build and optimisation of CI/CD pipelines, QA processes, deployment strategies for display hardware and cloud environments
+      * Tech stack: Linux, CI/CD, deployment automation
+  - role: Working Student, DevOps
+    org: hmmh multimediahaus AG
+    location: Bremen, DE
+    start: '2018-10-01'
+    end: '2019-11-30'
+    summary: |
+      * Jenkins CI/CD maintenance and modernisation (pipeline parallelisation)
+      * JUnit4 to JUnit5 migration, bugfixing in a production Java/Spring e-commerce platform
+      * Tech stack: Jenkins, Java, Spring, JUnit

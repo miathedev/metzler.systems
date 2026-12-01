@@ -5,3 +5,5 @@ public
 resources
 .hugo_build.lock
 *.log
+**/__pycache__/
+

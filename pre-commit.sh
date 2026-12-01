@@ -393,8 +393,7 @@ check_file_headers() {
     case "$f" in
       # Fremdcode, Lockfiles, generierte/valide-JSON-Dateien sind ausgenommen
       node_modules/*|site/public/*|.bin/*|\
-      site/layouts/_partials/hbx/*|site/layouts/_partials/views/*|site/layouts/_partials/components/*|\
-      site/assets/js/hbx/*|site/config/_default/*|site/hugoblox.yaml|\
+      site/config/_default/*|\
       charts/*/Chart.yaml|charts/*/values.yaml|charts/*/.helmignore|charts/*/templates/_helpers.tpl|\
       flux/cluster/infomaniak/gotk-components.yaml|\
       site/content/*|LICENSE*|site/LICENSE.md|\

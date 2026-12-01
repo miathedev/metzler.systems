@@ -1,0 +1,12 @@
+{{/* list.html: Uebersichtsseite einer Section mit Liste der Unterseiten. */}}
+{{ define "main" }}
+<div class="wrap page">
+  <h1 class="page-title">{{ .Title }}</h1>
+  <div class="page-content">{{ .Content }}</div>
+  <ul class="page-list">
+    {{- range .Pages.ByTitle }}
+    <li><a href="{{ .RelPermalink }}">{{ .Title }}</a></li>
+    {{- end }}
+  </ul>
+</div>
+{{ end }}

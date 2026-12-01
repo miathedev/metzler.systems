@@ -1,0 +1,13 @@
+{{/* footer.html: Fusszeile mit Copyright, Lizenz (params.yaml) und den Seiten-Links. */}}
+<footer class="site-footer">
+  <div class="wrap footer-row">
+    <span>(c) {{ now.Format "2006" }} {{ site.Params.name }}</span>
+    <span class="footer-links">
+      <a href="/privacy/">Privacy</a>
+      <a href="/links/">Links</a>
+    </span>
+    <span class="footer-license">
+      <a href="{{ site.Params.license.url }}">{{ site.Params.license.name }}</a>
+    </span>
+  </div>
+</footer>

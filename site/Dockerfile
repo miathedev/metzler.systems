@@ -12,7 +12,7 @@ ARG HUGO_VERSION
 ARG HUGO_SHA256
 
 # Ab Hugo 0.170.0 gibt es nur noch ein Binary ("extended" ist als Alias entfallen).
-RUN apk add --no-cache go git curl tar \
+RUN apk add --no-cache curl tar \
  && curl -fsSL -o /tmp/hugo.tgz "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_${HUGO_VERSION}_linux-amd64.tar.gz" \
  && echo "${HUGO_SHA256}  /tmp/hugo.tgz" | sha256sum -c - \
  && tar -xzf /tmp/hugo.tgz -C /usr/local/bin \
@@ -22,22 +22,20 @@ RUN apk add --no-cache go git curl tar \
 # pnpm-Version kommt allein aus dem packageManager-Feld in package.json (corepack).
 
 WORKDIR /src
-# hugo findet tailwindcss nur über PATH
-ENV PATH="/src/node_modules/.bin:${PATH}"
-
-COPY go.mod go.sum package.json pnpm-lock.yaml .npmrc ./
-RUN hugo mod tidy \
- && go mod download \
- && pnpm install --frozen-lockfile
+# pnpm installiert die Vendor-Pakete (muicss, echarts) nach node_modules —
+# Hugo mountet daraus das CSS als Vendor-Asset und js.Build loest echarts beim
+# Bundlen auf. Kein Theme-Modul mehr, also kein go.
+COPY package.json pnpm-lock.yaml .npmrc ./
+RUN pnpm install --frozen-lockfile
 
 COPY . .
-# pnpm run build fuehrt nach hugo noch pagefind aus, ohne Pagefind-Index landet /pagefind/pagefind.js als 404 im Image
 RUN pnpm run build
 
 # Letzte Stage
 FROM nginx/nginx-unprivileged:1.30-alpine@sha256:0c53a1f2890c3526bfd201440f0fd3970e5b78f80630f58284aad0d34b5ec7bd
-# Base-Image-Tag ist floating — apk upgrade holt gefixte OS-Pakete (z.B. libxml2)
-# aus dem Alpine-Repo, auch wenn nginx das Base-Image nicht neu gebaut hat.
+# Base-Image ist per Digest gepinnt, aber `apk upgrade` zieht bewusst whatever
+# aktuell im Alpine-Repo liegt (z.B. libxml2-Fix) — das OS-Layer floatet also
+# trotz Digest, der Trivy-Scan in CI ist dafuer das Gate.
 # https://avd.aquasec.com/nvd/2026/cve-2026-86144/
 
 USER root

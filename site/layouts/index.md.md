@@ -1,6 +1,6 @@
 {{- /* .md-Mirror der Home: maschinenlesbarer Einstieg (Pendant zu llms.txt), verlinkt die .md-Mirrors aller Seiten. */ -}}
 # {{ site.Title }}
-{{- with site.Params.hugoblox.identity.description }}
+{{- with site.Params.description }}
 > {{ . }}
 {{- end }}
 

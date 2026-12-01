@@ -1,26 +1,15 @@
 {
-  "name": "hugo-blox-dev-portfolio-free",
+  "name": "metzler-systems-site",
   "version": "1.0.0",
   "private": true,
   "packageManager": "pnpm@10.14.0",
-  "description": "Modern developer portfolio template for Hugo Blox with Tailwind CSS v4 - Free version",
+  "description": "Statische Hugo-Site metzler.systems, eigenes Theme auf MUI CSS (muicss) ohne Tailwind",
   "scripts": {
     "dev": "hugo server --disableFastRender",
-    "build": "hugo --minify && pnpm run pagefind",
-    "pagefind": "pagefind --site public"
+    "build": "hugo --minify"
   },
   "dependencies": {
-    "@tailwindcss/cli": "^4.1.12",
-    "@tailwindcss/typography": "^0.5.10",
     "echarts": "^6.1.0",
-    "pagefind": "^1.4.0",
-    "preact": "^10.27.2",
-    "tailwindcss": "^4.1.12"
-  },
-  "pnpm": {
-    "overrides": {
-      "postcss-selector-parser": "^6.1.5",
-      "source-map-js": "^1.2.2"
-    }
+    "muicss": "^0.10.3"
   }
 }
