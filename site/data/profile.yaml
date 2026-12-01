@@ -40,7 +40,8 @@ experience:
       * Observability stack: Prometheus/Mimir, Loki, Alertmanager, OpenTelemetry, IPMI, data-driven root-cause analysis
       * Highly available container platform with CI/CD, central logging and backups
       * Security hardening: internal PKI with offline root CA, HashiCorp Vault, hardware-key MFA, credential rotation, blameless postmortems
-      * Tech stack: Linux, Ansible, Python, GitLab CI/CD, Prometheus, Grafana, Vault
+      * External Monitoring platform based on Kubernetes: Kubernetes Job and Job Scheduler based automated monitoring to meassure p95 and other meassurements on scale
+      * Tech stack: Linux, Kubernetes, Ansible, Python, GitLab CI/CD, Prometheus, Grafana, Vault
   - role: Infrastructure Engineer
     org: Leo Skull GmbH
     location: Oldenburg, DE
