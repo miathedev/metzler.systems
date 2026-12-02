@@ -20,7 +20,7 @@ links:
     url: https://mapaix.bandcamp.com/
 
 experience:
-  - role: Freelance Infrastructure Engineer
+  - role: Cloud Architecture Consultant
     org: Leo Skull GmbH
     location: Oldenburg, DE
     start: '2025-08-01'
@@ -29,7 +29,7 @@ experience:
       * Operation of the production cluster migrated from Google Cloud to self-hosted Kubernetes, as a freelance side activity alongside full-time employment
       * Maintenance, consulting and support
       * Tech stack: Kubernetes, Ansible, Bash, GitLab CI/CD
-  - role: System Engineer & DevOps Engineer
+  - role: "DevOps & Site Reliability Engineer"
     org: bpm consult ag
     location: Hägendorf (SO), CH
     start: '2024-04-01'
@@ -42,7 +42,7 @@ experience:
       * Security hardening: internal PKI with offline root CA, HashiCorp Vault, hardware-key MFA, credential rotation, blameless postmortems
       * External monitoring platform based on Kubernetes: Kubernetes Job and Job Scheduler based automated monitoring to measure p95 and other measurements at scale
       * Tech stack: Linux, Kubernetes, Ansible, Python, GitLab CI/CD, Prometheus, Grafana, Vault
-  - role: Infrastructure Engineer
+  - role: Hosting and (Cloud-DevOps) Infrastructure Engineer
     org: Leo Skull GmbH
     location: Oldenburg, DE
     start: '2023-06-01'
