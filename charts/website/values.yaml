@@ -76,10 +76,23 @@ ingress:
       paths:
         - path: /
           pathType: ImplementationSpecific
+    # www wird per RedirectRegex-Middleware (templates/middleware.yaml) auf den
+    # Apex umgeleitet. Host-Regel + TLS-SAN sind noetig, damit Traefik/cert-manager
+    # www ueberhaupt bedienen (sonst gabe es kein gueltiges Cert fuer den Redirect).
+    - host: www.metzler.systems
+      paths:
+        - path: /
+          pathType: ImplementationSpecific
+  # www -> Apex: permanente Umleitung (308), Middleware in templates/middleware.yaml.
+  # Regex matcht nur auf den www-Host, Requests an den Apex laufen normal durch.
+  wwwRedirect:
+    enabled: true
+    target: metzler.systems
   tls:
     - secretName: website-tls
       hosts:
         - metzler.systems
+        - www.metzler.systems
 resources:
   # We usually recommend not to specify default resources and to leave this as a conscious
   # choice for the user. This also increases chances charts run on environments with little
