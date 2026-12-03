@@ -3,7 +3,7 @@
 # Bau Stage
 # renovate: datasource=github-releases depName=gohugoio/hugo
 ARG HUGO_VERSION=0.170.1
-# sha256 des Release-Tarballs aus hugo_<version>_checksums.txt des Releases —
+# sha256 des Release-Tarballs aus hugo_<version>_checksums.txt des Releases -
 # bei einem HUGO_VERSION-Bump muss der Hash mitgezogen werden.
 ARG HUGO_SHA256=841a5462853aefc9942e4de1e8a5d75584b6a5181941e6ad3f1d745190e03cd8
 
@@ -22,7 +22,7 @@ RUN apk add --no-cache curl tar \
 # pnpm-Version kommt allein aus dem packageManager-Feld in package.json (corepack).
 
 WORKDIR /src
-# pnpm installiert die Vendor-Pakete (muicss, echarts) nach node_modules —
+# pnpm installiert die Vendor-Pakete (muicss, echarts) nach node_modules -
 # Hugo mountet daraus das CSS als Vendor-Asset und js.Build loest echarts beim
 # Bundlen auf. Kein Theme-Modul mehr, also kein go.
 COPY package.json pnpm-lock.yaml .npmrc ./
@@ -34,7 +34,7 @@ RUN pnpm run build
 # Letzte Stage
 FROM nginx/nginx-unprivileged:1.30-alpine@sha256:0c53a1f2890c3526bfd201440f0fd3970e5b78f80630f58284aad0d34b5ec7bd
 # Base-Image ist per Digest gepinnt, aber `apk upgrade` zieht bewusst whatever
-# aktuell im Alpine-Repo liegt (z.B. libxml2-Fix) — das OS-Layer floatet also
+# aktuell im Alpine-Repo liegt (z.B. libxml2-Fix) - das OS-Layer floatet also
 # trotz Digest, der Trivy-Scan in CI ist dafuer das Gate.
 # https://avd.aquasec.com/nvd/2026/cve-2026-86144/
 

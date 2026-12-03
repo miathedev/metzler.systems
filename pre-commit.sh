@@ -51,6 +51,11 @@ COMMIT_MSG_PATTERN='^[A-Za-z][A-Za-z0-9_-]*(\([A-Za-z0-9_./-]+\))?: .+'
 # mit Diakritika (ae/oe/ue/ss/...) und dem Paragraph-Zeichen, sowie Entities,
 # die auf solche Zeichen rendern (&mdash; usw.).
 TYPO_PATTERN='(?<!&[A-Za-z0-9#]{1,10});|[^\x00-\x7F\x{00A7}\x{00C0}-\x{00D6}\x{00D8}-\x{00F6}\x{00F8}-\x{00FF}]|&(?i:mdash|ndash|rarr|hellip|lsquo|rsquo|ldquo|rdquo|nbsp);'
+# Wie TYPO_PATTERN, aber ohne Semikolon-Verbot: fuer Code-Dateien der Site
+# (site/assets, site/layouts, site/static, site/tools, site/Dockerfile), die
+# samt Kommentaren nur ASCII plus Buchstaben mit Diakritika enthalten
+# duerfen. Semikola sind dort legitimer Code.
+CODE_TYPO_PATTERN='[^\x00-\x7F\x{00A7}\x{00C0}-\x{00D6}\x{00D8}-\x{00F6}\x{00F8}-\x{00FF}]|&(?i:mdash|ndash|rarr|hellip|lsquo|rsquo|ldquo|rdquo|nbsp);'
 # Repo-lokales Verzeichnis fuer auto-installierte Tools (gitignored via .bin/).
 LOCAL_BIN="$REPO_ROOT/.bin"
 # IP-/Digest-Muster fuer check_no_remote_ips und check_docker_digests.
@@ -171,38 +176,57 @@ check_commit_msg() {
 # Scannt die gestageten Versionen von site/content/, site/data/,
 # site/config/ und den READMEs; Code-Fences in Markdown (``` / ~~~) werden
 # ausgelassen, weil dort z.B. Shell-Semikola legitim sind.
+# Code-Dateien der Site (site/assets, site/layouts, site/static, site/tools,
+# site/Dockerfile) duerfen samt Kommentaren nur ASCII plus Diakritika
+# enthalten (CODE_TYPO_PATTERN,
+# ohne Semikolon-Verbot, da Semikola dort Code sind).
 # ---------------------------------------------------------------------------
 
 check_typography() {
-  local files f out hits=0
+  local f out grc hits=0
   if git diff --cached --quiet; then
     echo "  keine gestageten Aenderungen, Scan uebersprungen"
     return 0
   fi
-  files="$(git diff --cached --name-only --diff-filter=ACM \
-           | grep -E '^(README\.md|site/README\.md|site/content/.*\.md|site/data/.*\.yaml|site/config/.*\.yaml)$' \
-           || true)"
-  if [[ -z "$files" ]]; then
-    echo "  keine Text-Dateien unter den gestageten Aenderungen"
-    return 0
-  fi
-  while IFS= read -r f; do
+  # Prosa-Dateien: Semikolon und Nicht-ASCII verboten (Code-Fences in .md ausgenommen)
+  # Code-Dateien der Site: nur ASCII plus Diakritika, auch in Kommentaren;
+  # Semikola erlaubt (die sind dort Code, keine Prosa)
+  local prose_re='^(README\.md|site/README\.md|site/content/.*\.md|site/data/.*\.yaml|site/config/.*\.yaml)$'
+  local code_re='^site/(assets|layouts|static|tools)/.*\.(js|css|html|svg|py|txt|md)$|^site/Dockerfile$'
+  # Ein git-diff-Aufruf, NUL-getrennt via Prozess-Substitution: Dateinamen
+  # mit Sonderzeichen duerfen nicht durch Wort-Splitting/Quoting verloren
+  # gehen. Pro Datei: grep rc 0 = Treffer, 1 = sauber, >=2 = Fehler (z.B. kein
+  # PCRE-Support) -> fail closed, nie still durchwinken. pipefail in der
+  # Subshell, damit der grep-RC nicht vom letzten Pipeline-Glied ueberdeckt
+  # wird. Dateiname als Prefix via ENVIRON, nicht via sed (bricht bei | im
+  # Namen).
+  while IFS= read -r -d '' f; do
+    local pat="$TYPO_PATTERN"
+    if [[ "$f" =~ $code_re ]]; then
+      pat="$CODE_TYPO_PATTERN"
+    elif ! [[ "$f" =~ $prose_re ]]; then
+      continue
+    fi
     if [[ "$f" == *.md ]]; then
-      out="$(git show ":$f" | LC_ALL=C.UTF-8 awk '
+      out="$(set -o pipefail; git show ":$f" | LC_ALL=C.UTF-8 awk '
                /^[[:space:]]*(```|~~~)/ { fence = !fence; next }
                !fence
-             ' | LC_ALL=C.UTF-8 grep -nP "$TYPO_PATTERN" | sed "s|^|$f:|")"
+             ' | LC_ALL=C.UTF-8 grep -nP -I "$pat")"
     else
-      out="$(git show ":$f" | LC_ALL=C.UTF-8 grep -nP "$TYPO_PATTERN" | sed "s|^|$f:|")"
+      out="$(set -o pipefail; git show ":$f" | LC_ALL=C.UTF-8 grep -nP -I "$pat")"
     fi
-    if [[ -n "$out" ]]; then
-      echo "$out"
+    grc=$?
+    if ((grc >= 2)); then
+      echo "  $f: grep-Fehler (rc $grc) - Check fail-closed, bitte grep -P Support pruefen" >&2
+      hits=1
+    elif [[ -n "$out" ]]; then
+      printf '%s\n' "$out" | F="$f" awk '{ print ENVIRON["F"] ":" $0 }'
       hits=1
     fi
-  done <<< "$files"
+  done < <(git diff --cached --name-only --diff-filter=ACM -z)
   if ((hits)); then
     {
-      echo "  verboten in Text-Inhalten: Semikolon und Nicht-ASCII-Zeichen."
+      echo "  verboten: Semikolon in Prosa bzw. Nicht-ASCII in Text und Site-Code (inkl. Kommentare)."
       echo "  erlaubt: ASCII, Buchstaben mit Diakritika (ae/oe/ue/ss/...) und das Paragraph-Zeichen"
     } >&2
     return 1

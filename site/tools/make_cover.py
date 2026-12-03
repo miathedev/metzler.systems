@@ -6,10 +6,10 @@ grosser Titel, geletterter Kuenstlername in Akzentfarbe, Trennlinie, Meta-Zeile
 (z.B. Release-Datum). Die Ausgabe landet als ``featured.jpg`` in einem Hugo
 Page Bundle (HugoBlox erkennt den Namen automatisch fuer Cards/Hero).
 
-Beispiel — Cover des Singles "Genosse" neu erzeugen:
+Beispiel - Cover des Singles "Genosse" neu erzeugen:
 
     python3 tools/make_cover.py \
-        --title GENOSSE --artist "Ma Paix" --meta "SINGLE · 13 JUNE 2026" \
+        --title GENOSSE --artist "Ma Paix" --meta "SINGLE \u00b7 13 JUNE 2026" \
         --out content/blog/2026-11-17-genosse-single/featured.jpg
 
 Voraussetzung: Pillow (``pip install pillow``) und die DejaVu-Schriften
@@ -100,7 +100,7 @@ def main():
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--title", required=True, help="Release-Titel, z.B. GENOSSE")
     ap.add_argument("--artist", default="", help="Kuenstlername, z.B. 'Ma Paix'")
-    ap.add_argument("--meta", default="", help="Meta-Zeile, z.B. 'SINGLE · 13 JUNE 2026'")
+    ap.add_argument("--meta", default="", help="Meta-Zeile, z.B. 'SINGLE \u00b7 13 JUNE 2026'")
     ap.add_argument("--out", required=True, help="Ausgabe-JPEG (im Page Bundle featured.jpg verwenden)")
     ap.add_argument("--size", type=int, default=1200, help="Kantenlaenge in px (Default 1200)")
     ap.add_argument("--bg", type=hex_color, default=hex_color("#111318"), help="Hintergrund #rrggbb")

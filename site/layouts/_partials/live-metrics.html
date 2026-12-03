@@ -1,6 +1,6 @@
 {{/* live-metrics.html: Live-Metrics-Konsole der Startseite (Section #live).
      Rendert die Konsole (flach, ohne Card): oben der Pod-Chip, dann drei
-     read-only Charts aus einem einzigen Poll von /api/metrics/state —
+     read-only Charts aus einem einzigen Poll von /api/metrics/state -
      Replicas (HPA-Ergebnis), Utilization vs. Target (HPA-Treiber) und
      requests vs. VPA-Empfehlung. Die JS-Bundles (js.Build, echarts
      tree-shaken) kommen von assets/js/live-metrics.js und assets/js/load-panel.js.
@@ -26,9 +26,8 @@
   </header>
   {{- /* Kurzer Kontext unter dem Header: die Site ist selbst das Demo-Objekt,
        Hintergrund ist der kommende Vortrag "Kubernetes Autoscaling: Can HPA and
-       VPA Run Together?" (Cloud Native Computing Switzerland). Verlinkt ist die
-       Meetup-Playlist auf YouTube, auf der die Aufzeichnung landet — nach Publish
-       durch die Video-URL ersetzen. Die Pod-/Prozent-Werte spiegeln
+       VPA Run Together?" (Cloud Native Computing Switzerland), verlinkt ist die
+       Meetup-Playlist auf YouTube. Die Pod-/Prozent-Werte spiegeln
        charts/website/values.yaml (autoscaling). */ -}}
   <p class="lm-intro">
     This site is the demo: it runs behind an HPA (2 to 10 pods, scaling when CPU or memory
@@ -36,8 +35,8 @@
     its recommendation. The charts below show both controllers live on this very deployment:
     replicas step up once utilization passes the target, and the request size the VPA picked
     decides what that percentage means. Background: I will give the talk "Kubernetes
-    Autoscaling: Can HPA and VPA Run Together?" at Cloud Native Computing Switzerland, the
-    recording will be published on their <a href="https://www.youtube.com/playlist?list=PLms-chRSi2s2ODj_MVCF45QIm8dfcvY5t">YouTube channel</a>.
+    Autoscaling: Can HPA and VPA Run Together?" at Cloud Native Computing Switzerland
+    (meetup recordings on their <a href="https://www.youtube.com/playlist?list=PLms-chRSi2s2ODj_MVCF45QIm8dfcvY5t">YouTube channel</a>).
     The source of this site and of the metrics API behind these charts is public:
     <a href="https://github.com/miathedev/metzler.systems">github.com/miathedev/metzler.systems</a>.
   </p>

@@ -1,20 +1,29 @@
 /* custom.css: eigenes Theme von metzler.systems. Wird nach dem Vendor-CSS
    mui.min.css (MUI CSS aus node_modules) geladen und gewinnt die Kaskade.
-   Palette "Retro-Modernist": Off-White #FAF9F6 als Flaeche, Rust #B7410E als
-   einziger Akzent, warme Graphit-Neutrals, Haarlinien statt Shadows, 4px-Raster,
-   kantige Radien (editorial), light-only. Keine Verlaeufe, Glows, Pills. */
+   Palette "Teal + Sand": Sand #F2EDE3 als Flaeche, Teal #14453D als
+   Primaerfarbe (Headlines, Links, Buttons), Sand #C2B280 fuer dezente
+   Highlights. Dark-Variante "dark terminal" ueber die Klasse .dark auf
+   <html> (gesetzt von js/theme.js nach prefers-color-scheme). Haarlinien
+   statt Shadows, 4px-Raster, kantige Radien (editorial). Keine Verlaeufe,
+   Glows, Pills. */
 
 :root {
-  --bg: #FAF9F6;
-  --surface: #FFFFFF;
-  --inset: #F0EDE6;
-  --ink: #211D19;
-  --ink-2: #5F574E;
-  --ink-3: #6E655B;
-  --accent: #B7410E;
-  --accent-deep: #8F330B;
-  --hairline: rgba(33, 29, 25, 0.14);
-  --hairline-soft: rgba(33, 29, 25, 0.07);
+  --bg: #F2EDE3;
+  --surface: #FAF7F0;
+  --ink: #23201A;
+  --ink-muted: #5C564A;
+  --primary: #14453D;
+  --primary-hover: #2E6E5E;
+  --accent: #C2B280;
+  --border: #DDD5C4;
+  /* abgeleitete Tonalitaeten: Inset fuer Code/Charts, Textfarbe auf Primaer */
+  --inset: #EAE2D2;
+  --on-primary: #FAF7F0;
+  --hairline: var(--border);
+  /* Fallback zuerst: ohne color-mix-Support (Safari < 16.2, Chrome < 111) bleibt der rgba-Wert stehen */
+  --hairline-soft: rgba(221, 213, 196, 0.55);
+  --hairline-soft: color-mix(in srgb, var(--border) 55%, transparent);
+  --selection: rgba(194, 178, 128, 0.38);
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace;
@@ -22,6 +31,27 @@
 
 html {
   color-scheme: light;
+}
+
+/* Dark-Variante: Teal-Black statt Schwarz, warmes Off-White statt Weiss,
+   helleres Teal fuer Links (das dunkle #14453D waere auf #0F1B18 zu dunkel) */
+.dark {
+  color-scheme: dark;
+  --bg: #0F1B18;
+  --surface: #16241F;
+  --ink: #E8E4D8;
+  --ink-muted: #8A9490;
+  --primary: #4FA08C;
+  --primary-hover: #7BC4AF;
+  --accent: #C2B280;
+  --border: #24352F;
+  --inset: #0C1713;
+  --on-primary: #0F1B18;
+  --hairline: var(--border);
+  --hairline-soft: rgba(36, 53, 47, 0.55);
+  --hairline-soft: color-mix(in srgb, var(--border) 55%, transparent);
+  /* Sand-Selektion waere auf Teal-Black zu hell fuer selektierte Links */
+  --selection: rgba(232, 228, 216, 0.16);
 }
 
 body {
@@ -33,14 +63,14 @@ body {
 }
 
 a {
-  color: var(--accent-deep);
+  color: var(--primary);
   text-decoration: underline;
   text-decoration-color: var(--hairline);
   text-underline-offset: 2px;
 }
 
 a:hover {
-  color: var(--accent);
+  color: var(--primary-hover);
 }
 
 /* Chrome-Links (Nav, Brand, Footer, Skip-Link) bleiben ohne Unterstrich */
@@ -54,7 +84,7 @@ a:hover {
 a:focus-visible,
 button:focus-visible,
 summary:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
 
@@ -64,7 +94,7 @@ a:focus:not(:focus-visible) {
 }
 
 ::selection {
-  background: rgba(183, 65, 14, 0.18);
+  background: var(--selection);
 }
 
 /* ---- MUI-CSS-Ueberschreibungen: Material-Defaults auf die Palette umbiegen ---- */
@@ -79,7 +109,7 @@ a:focus:not(:focus-visible) {
   border-radius: 0;
   text-transform: none;
   letter-spacing: normal;
-  /* Vendor setzt transition: all + margin 6px 0 — Hausstil: nur benannte
+  /* Vendor setzt transition: all + margin 6px 0 - Hausstil: nur benannte
      Properties, 4px-Raster */
   transition: background-color 0.15s ease, color 0.15s ease;
   margin: 0;
@@ -96,28 +126,28 @@ a:focus:not(:focus-visible) {
 
 .mui-btn--primary,
 .mui-btn--accent {
-  background-color: var(--accent);
-  color: #FFFFFF;
+  background-color: var(--primary);
+  color: var(--on-primary);
 }
 
 .mui-btn--primary:hover,
 .mui-btn--primary:focus,
 .mui-btn--accent:hover,
 .mui-btn--accent:focus {
-  background-color: var(--accent-deep);
+  background-color: var(--primary-hover);
 }
 
-/* Vendor-:active ist Material-Blau, disabled:hover ebenso — beides auf Rust */
+/* Vendor-:active ist Material-Blau, disabled:hover ebenso - beides auf Teal */
 .mui-btn--primary:active,
 .mui-btn--accent:active {
-  background-color: var(--accent-deep);
+  background-color: var(--primary-hover);
 }
 
 .mui-btn--primary:disabled,
 .mui-btn--primary:disabled:hover,
 .mui-btn--primary:disabled:focus,
 .mui-btn--primary:disabled:active {
-  background-color: var(--accent);
+  background-color: var(--primary);
   opacity: 0.5;
   cursor: not-allowed;
 }
@@ -144,7 +174,7 @@ a:focus:not(:focus-visible) {
   background: var(--surface);
   border: 1px solid var(--hairline);
   padding: 8px 16px;
-  color: var(--accent-deep);
+  color: var(--primary);
   text-decoration: none;
   transform: translateY(-200%);
   transition: transform 0.15s ease;
@@ -177,7 +207,7 @@ a:focus:not(:focus-visible) {
   font-family: var(--serif);
   font-size: 20px;
   font-weight: 600;
-  color: var(--ink);
+  color: var(--primary);
   text-decoration: none;
 }
 
@@ -189,21 +219,21 @@ a:focus:not(:focus-visible) {
 }
 
 .nav-list a {
-  color: var(--ink-2);
+  color: var(--ink-muted);
   text-decoration: none;
   font-size: 15px;
   padding: 4px 0;
 }
 
 .nav-list a:hover {
-  color: var(--accent-deep);
+  color: var(--primary-hover);
 }
 
 .site-footer {
   border-top: 1px solid var(--hairline);
   margin-top: 64px;
   padding: 24px 0;
-  color: var(--ink-3);
+  color: var(--ink-muted);
   font-size: 14px;
 }
 
@@ -215,12 +245,12 @@ a:focus:not(:focus-visible) {
 }
 
 .site-footer a {
-  color: var(--ink-2);
+  color: var(--ink-muted);
   text-decoration: none;
 }
 
 .site-footer a:hover {
-  color: var(--accent-deep);
+  color: var(--primary-hover);
 }
 
 /* ---- Startseite: Hero und Sections ---- */
@@ -251,6 +281,7 @@ a:focus:not(:focus-visible) {
   line-height: 1.05;
   font-weight: 600;
   letter-spacing: -0.01em;
+  color: var(--primary);
   margin: 0 0 8px;
 }
 
@@ -258,14 +289,14 @@ a:focus:not(:focus-visible) {
 .hero-role {
   font-size: 20px;
   font-weight: 500;
-  color: var(--accent-deep);
+  color: var(--primary);
   margin: 0 0 24px;
 }
 
 .hero-bio {
   max-width: 640px;
   font-size: 18px;
-  color: var(--ink-2);
+  color: var(--ink-muted);
   margin: 0 0 24px;
 }
 
@@ -278,7 +309,7 @@ a:focus:not(:focus-visible) {
 }
 
 .hero-links-sep {
-  color: var(--ink-3);
+  color: var(--ink-muted);
 }
 
 .section {
@@ -294,6 +325,7 @@ a:focus:not(:focus-visible) {
   font-family: var(--serif);
   font-size: 32px;
   font-weight: 600;
+  color: var(--primary);
   margin: 0;
 }
 
@@ -302,7 +334,7 @@ a:focus:not(:focus-visible) {
 .lm-intro {
   max-width: 72ch;
   margin: -16px 0 32px;
-  color: var(--ink-2);
+  color: var(--ink-muted);
 }
 
 /* ---- Experience-Liste ---- */
@@ -325,7 +357,7 @@ a:focus:not(:focus-visible) {
 .xp-when {
   font-family: var(--mono);
   font-size: 13px;
-  color: var(--ink-3);
+  color: var(--ink-muted);
   padding-top: 4px;
   white-space: nowrap;
 }
@@ -339,7 +371,7 @@ a:focus:not(:focus-visible) {
 .xp-loc {
   font-family: var(--mono);
   font-size: 13px;
-  color: var(--ink-3);
+  color: var(--ink-muted);
   margin: 0 0 8px;
 }
 
@@ -371,11 +403,12 @@ a:focus:not(:focus-visible) {
   font-family: var(--serif);
   font-size: 40px;
   font-weight: 600;
+  color: var(--primary);
   margin: 0 0 8px;
 }
 
 .page-desc {
-  color: var(--ink-2);
+  color: var(--ink-muted);
   margin: 0 0 32px;
   max-width: 640px;
 }
@@ -388,6 +421,7 @@ a:focus:not(:focus-visible) {
   font-family: var(--serif);
   font-size: 26px;
   font-weight: 600;
+  color: var(--primary);
   margin: 40px 0 12px;
 }
 
@@ -429,7 +463,7 @@ a:focus:not(:focus-visible) {
 
 .page-content th {
   font-weight: 500;
-  color: var(--ink-2);
+  color: var(--ink-muted);
   border-bottom-color: var(--hairline);
 }
 
@@ -457,7 +491,7 @@ a:focus:not(:focus-visible) {
   border-left: 2px solid var(--accent);
   margin: 0 0 16px;
   padding: 4px 0 4px 16px;
-  color: var(--ink-2);
+  color: var(--ink-muted);
 }
 
 .page-content img {
@@ -517,12 +551,12 @@ a:focus:not(:focus-visible) {
 
 .lm-chip-name {
   font-weight: 500;
-  color: var(--accent);
+  color: var(--primary);
 }
 
 .lm-chip-pods {
   font-variant-numeric: tabular-nums;
-  color: var(--ink-3);
+  color: var(--ink-muted);
 }
 
 /* offline wird nur gedimmt, kein Status-Text (Hausstil) */
@@ -544,8 +578,8 @@ a:focus:not(:focus-visible) {
   margin-bottom: 8px;
   font-family: var(--mono);
   font-size: 12px;
-  /* auf dem Inset (#F0EDE6) braucht es die dunklere Stufe fuer 4.5:1 Kontrast */
-  color: var(--ink-2);
+  /* auf dem Inset braucht es die Muted-Stufe fuer 4.5:1 Kontrast */
+  color: var(--ink-muted);
 }
 
 .lm-legend-item {
@@ -556,7 +590,7 @@ a:focus:not(:focus-visible) {
 
 .lm-legend-label {
   font-weight: 500;
-  color: var(--accent);
+  color: var(--primary);
 }
 
 .lm-sw {
@@ -565,11 +599,11 @@ a:focus:not(:focus-visible) {
   height: 0;
   margin-right: 8px;
   vertical-align: middle;
-  border-top: 2px solid var(--accent);
+  border-top: 2px solid var(--primary);
 }
 
 .lm-legend-meta {
-  color: var(--ink-2);
+  color: var(--ink-muted);
 }
 
 .lm-chart {
@@ -585,7 +619,7 @@ a:focus:not(:focus-visible) {
 }
 
 .lm-meta {
-  color: var(--ink-3);
+  color: var(--ink-muted);
   font-variant-numeric: tabular-nums;
 }
 
@@ -595,7 +629,7 @@ a:focus:not(:focus-visible) {
 }
 
 .lm-sw-muted {
-  border-top-color: var(--ink-3);
+  border-top-color: var(--ink-muted);
 }
 
 .lm-sw-dash {
@@ -630,7 +664,7 @@ a:focus:not(:focus-visible) {
   max-width: 72ch;
   margin: 0 0 16px;
   font-size: 14px;
-  color: var(--ink-2);
+  color: var(--ink-muted);
 }
 
 .lp-actions {
@@ -654,7 +688,7 @@ a:focus:not(:focus-visible) {
   font-size: 40px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
-  color: var(--accent);
+  color: var(--primary);
 }
 
 .lp-track {
@@ -667,7 +701,7 @@ a:focus:not(:focus-visible) {
 .lp-bar {
   height: 100%;
   width: 0;
-  background: var(--accent);
+  background: var(--primary);
 }
 
 .lp-metrics {
@@ -680,7 +714,7 @@ a:focus:not(:focus-visible) {
 .lp-metric-label {
   font-family: var(--mono);
   font-size: 12px;
-  color: var(--ink-3);
+  color: var(--ink-muted);
 }
 
 .lp-metric-value {

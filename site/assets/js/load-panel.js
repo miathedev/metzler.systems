@@ -1,10 +1,10 @@
 /**
- * load-panel.js — Load-Test-Panel unter dem Live-Chart (eigenes Bundle).
+ * load-panel.js - Load-Test-Panel unter dem Live-Chart (eigenes Bundle).
  *
  * 1) Auto-Trigger pro menschlichem Visit: getHumanSignals() sammelt ~1.2 s
  *    Telemetrie (webdriver, Plugins, Languages, outer size, WebGL-Renderer,
  *    trusted clicks, mouse moves, time-to-first-input). Bei Human-Score feuert
- *    die Seite automatisch POST /api/load/?source=visitor&duration_s&rate —
+ *    die Seite automatisch POST /api/load/?source=visitor&duration_s&rate -
  *    einmalig pro Session (sessionStorage-Guard). Läuft schon ein Run, antwortet
  *    der Server 409 (Single-State) und wird ignoriert. Die Signals landen als
  *    Annotation am k6-Job (Nachvollziehbarkeit im Cluster).
@@ -13,9 +13,9 @@
  *    grosser Countdown + schmaler Balken (Button-Text als Status); SUCCEEDED ->
  *    echte k6-Summary (aus dem Job-Log via /status -> last_run.metrics) als
  *    reine Zahlenfolge (Label + Zahl, ohne Boxen, ohne Animation).
- *    Extravagant, aber keine erfundenen Zahlen — alles kommt vom load-Service.
+ *    Extravagant, aber keine erfundenen Zahlen - alles kommt vom load-Service.
  * 4) Pro Run einmalig das Event "lm-run-start" (Detail: startedAt in ms) auf
- *    window feuern — live-metrics.js zoomt den Chart dann auf den Run-Start
+ *    window feuern - live-metrics.js zoomt den Chart dann auf den Run-Start
  *    (Anfangsbesuch bei laufendem Run genauso wie neu gestarteter Run).
  *
  * Skalierung der website sieht man als Step in der pods-Linie des Charts oben.
@@ -68,7 +68,7 @@
         signals.renderer = String(gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL));
       }
     } catch (e) {
-      // WebGL nicht verfuegbar — Signal bleibt leer
+      // WebGL nicht verfuegbar - Signal bleibt leer
     }
     var recordFirstInput = function () {
       if (signals.timeToFirstInput == null) {
@@ -231,7 +231,7 @@
     try {
       guard = window.sessionStorage && window.sessionStorage.getItem("lp-auto");
     } catch (e) {
-      // sessionStorage nicht verfuegbar — Guard wirkungslos, Run trotzdem ok
+      // sessionStorage nicht verfuegbar - Guard wirkungslos, Run trotzdem ok
     }
     if (guard) return;
     fetch(loadUrl + "status", { headers: { Accept: "application/json" } })

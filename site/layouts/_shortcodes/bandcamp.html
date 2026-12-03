@@ -1,6 +1,6 @@
 {{- /* Bandcamp-Einbettungsplayer fuer Album/Track. Aufruf: {{< bandcamp album="2004128651" >}} oder {{< bandcamp track="123456" >}}.
-       linkcol ist der Rust-Akzent des Themes (#B7410E), bgcol das Off-White (#FAF9F6). */ -}}
+       linkcol ist das Teal des Themes (#14453D), bgcol das Sand der Seite (#F2EDE3). */ -}}
 {{- $id := .Get "album" | default (.Get "track") -}}
 {{- if not $id }}{{ errorf "bandcamp-Shortcode braucht album= oder track=" }}{{ end -}}
 {{- $kind := cond (.Get "album") "album" "track" -}}
-<iframe class="bandcamp-embed" src="https://bandcamp.com/EmbeddedPlayer/{{ $kind }}={{ $id }}/size=large/bgcol=FAF9F6/linkcol=B7410E/tracklist=false/artwork=small/transparent=true/" seamless title="Bandcamp player" loading="lazy"></iframe>
+<iframe class="bandcamp-embed" src="https://bandcamp.com/EmbeddedPlayer/{{ $kind }}={{ $id }}/size=large/bgcol=F2EDE3/linkcol=14453D/tracklist=false/artwork=small/transparent=true/" seamless title="Bandcamp player" loading="lazy"></iframe>

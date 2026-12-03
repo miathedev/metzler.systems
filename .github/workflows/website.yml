@@ -28,13 +28,16 @@ concurrency:
 
 jobs:
   shell:
-    name: Shell-Skripte (bash -n + shellcheck)
+    name: Shell-Skripte (bash -n + shellcheck + pre-commit.sh)
     runs-on: ubuntu-latest
     permissions:
       contents: read
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          # volle Historie, damit github.event.before aufloesbar ist (Push-Delta unten)
+          fetch-depth: 0
 
       - name: shellcheck bereitstellen (fehlt im Runner-Image -> apt)
         run: |
@@ -48,6 +51,27 @@ jobs:
           echo "${#scripts[@]} Skripte"
           for f in "${scripts[@]}"; do bash -n "$f"; done
           shellcheck "${scripts[@]}"
+
+      - name: pre-commit.sh gegen das Push-Delta (Temp-Index, echter Index bleibt leer)
+        run: |
+          # Hooks laufen lokal via .githooks; hier gegen das Delta des Pushes.
+          # GIT_INDEX_FILE verlegt den Index auf eine Temp-Datei, damit nichts
+          # am echten Checkout-Index passiert.
+          export GIT_INDEX_FILE="$RUNNER_TEMP/pre-commit-idx"
+          git read-tree HEAD
+          if [ "${{ github.event_name }}" = "push" ] && git cat-file -e "${{ github.event.before }}" 2>/dev/null; then
+            RANGE="${{ github.event.before }}..${{ github.event.after }}"
+          else
+            RANGE="HEAD~1..HEAD"  # workflow_dispatch ohne before/after
+          fi
+          echo "Delta: $RANGE"
+          git diff "$RANGE" > "$RUNNER_TEMP/delta.patch"
+          if [ -s "$RUNNER_TEMP/delta.patch" ]; then
+            git apply --cached --binary "$RUNNER_TEMP/delta.patch"
+          fi
+          # gitleaks laeuft als lokaler Hook (auto-install lokal); im Runner
+          # skppen wir ihn, GitHub Secret Scanning deckt Push ab
+          SKIP=gitleaks bash pre-commit.sh
 
   build-and-push:
     # Erst bauen/pushen, wenn der shell-Check grün ist; der Tag-Bump passiert

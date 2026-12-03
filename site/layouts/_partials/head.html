@@ -2,7 +2,7 @@
      (mui.min.css als Vendor-CSS aus node_modules, danach custom.css mit dem eigenen Theme). */}}
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="light dark">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 {{- $pageTitle := site.Title -}}
 {{- if and .Title (not .IsHome) }}{{ $pageTitle = printf "%s | %s" .Title site.Title }}{{ end -}}
@@ -20,3 +20,10 @@
 {{- if hugo.IsProduction }}{{ $mui = $mui | minify | resources.Fingerprint "sha256" }}{{ $custom = $custom | minify | resources.Fingerprint "sha256" }}{{ end -}}
 <link rel="stylesheet" href="{{ $mui.RelPermalink }}"{{ if hugo.IsProduction }} integrity="{{ $mui.Data.Integrity }}"{{ end }}>
 <link rel="stylesheet" href="{{ $custom.RelPermalink }}"{{ if hugo.IsProduction }} integrity="{{ $custom.Data.Integrity }}"{{ end }}>
+{{- /* theme.js setzt .dark auf <html> nach prefers-color-scheme - ohne defer, damit vor dem ersten Paint die Klasse steht (kein heller Flash im Dark Mode) */ -}}
+{{- $theme := resources.Get "js/theme.js" -}}
+{{- if $theme -}}
+{{- $theme = $theme | js.Build (dict "format" "iife" "minify" hugo.IsProduction "target" "es2020") -}}
+{{- if hugo.IsProduction }}{{ $theme = $theme | resources.Fingerprint "sha256" }}{{ end -}}
+<script src="{{ $theme.RelPermalink }}"{{ if hugo.IsProduction }} integrity="{{ $theme.Data.Integrity }}"{{ end }}></script>
+{{- end -}}

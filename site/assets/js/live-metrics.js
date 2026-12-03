@@ -2,7 +2,7 @@
  * live-metrics.js - "Live from the cluster" Konsole auf der Startseite.
  *
  * Ein einziger Poll von /api/metrics/state (alle poll_seconds) wird zu einem
- * Sample pro Chart verdichtet — die Zeitreihe (data-window, letzte 20 min)
+ * Sample pro Chart verdichtet - die Zeitreihe (data-window, letzte 20 min)
  * baut sich clientseitig im Ringbuffer auf, die API liefert nur Snapshots:
  *
  *   1. lm-chart      Replicas: beobachtete Pods + HPA desired als Step-Linien,
@@ -14,16 +14,18 @@
  *
  * Read-only: dieses Bundle zeigt nur an, die Aktionen (k6-Load) liegen in
  * load-panel.js. Run-Zoom: load-panel.js feuert bei k6-Run das window-Event
- * "lm-run-start" (Detail: startedAt in ms) — alle drei Charts zoomen dann auf
+ * "lm-run-start" (Detail: startedAt in ms) - alle drei Charts zoomen dann auf
  * den Run-Start (linke Kante, rechte bleibt live).
  *
  * Design (verbindlicher Hausstil des Projekts): Konsole flach auf der
  * Seitenflaeche (keine Card), Haarlinien zwischen den Zeilen, die Charts als
- * warme Insets darin. Keine Pills, keine Separatoren, keine Animationen,
- * keine Status-Texte — offline wird nur gedimmt. Akzent Rust (#B7410E) fuer
- * die fuehrende Serie, Neutrale fuer den Rest. Klassen sind eigene lm-*
- * Klassen aus custom.css. Bundled mit Hugo js.Build (echarts/core,
- * tree-shaken); API-Daten landen nur via textContent, nie via innerHTML.
+ * Insets darin. Keine Pills, keine Separatoren, keine Animationen,
+ * keine Status-Texte - offline wird nur gedimmt. Chart-Farben kommen aus den
+ * CSS-Variablen von custom.css (--primary fuehrende Serie, --ink zweite Serie,
+ * --ink-muted Achsen/Marken), damit heller und dunkler Modus (.dark) ohne
+ * Doppelpflege sitzen. Klassen sind eigene lm-* Klassen aus custom.css.
+ * Bundled mit Hugo js.Build (echarts/core, tree-shaken); API-Daten landen nur
+ * via textContent, nie via innerHTML.
  */
 import * as echarts from "echarts/core";
 import { LineChart } from "echarts/charts";
@@ -57,13 +59,45 @@ echarts.use([LineChart, GridComponent, DataZoomComponent, MarkLineComponent, Can
   var vpaChartEl = document.getElementById("lm-vpa-chart");
   var vpaMetaEl = document.getElementById("lm-vpa-meta");
 
-  var ACCENT = "#B7410E"; // Site-Akzent Rust: fuehrende Serie (pods, cpu)
-  var INK = "#211D19"; // zweite Serie (desired, mem)
-  var INK2 = "#6E655B"; // Achsen/Labels: 4.89:1 auf dem Inset #F0EDE6, 5.43:1 auf Seite
-  var MUTED = "#7A7166"; // Marken (target/min/max/maxAllowed)
-  var AXIS_LINE = "rgba(33,29,25,0.16)";
-  var GRID_LINE = "rgba(33,29,25,0.07)";
   var MONO = "monospace";
+
+  // Chart-Farben aus den CSS-Variablen von custom.css lesen, damit die
+  // Konsole im Dark Mode (.dark auf <html>) automatisch mitumfaerbt.
+  // Aus dem Hex-Wert der Textfarbe werden die Alpha-Abstufungen fuer
+  // Achsen/Gitter/DataZoom abgeleitet.
+  var ACCENT, INK, INK2, MUTED, AXIS_LINE, GRID_LINE;
+
+  function cssVar(name) {
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+
+  // Annahme: die Farb-Variablen in custom.css sind 3- oder 6-stellige
+  // Hex-Werte (das minifizierte CSS enthaelt nur solche). Bei allem anderen
+  // faellt rgba() auf ein neutrales Grau zurueck, nie auf deckendes Hex.
+  function hexToRgb(hex) {
+    var m = /^#([0-9a-f]{6}|[0-9a-f]{3})$/i.exec(hex || "");
+    if (!m) return null;
+    var h = m[1];
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    var n = parseInt(h, 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+
+  function rgba(hex, alpha) {
+    var c = hexToRgb(hex) || [128, 128, 128];
+    return "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + alpha + ")";
+  }
+
+  function readTheme() {
+    ACCENT = cssVar("--primary") || "#14453D"; // fuehrende Serie (pods, cpu)
+    INK = cssVar("--ink") || "#23201A"; // zweite Serie (desired, mem)
+    INK2 = cssVar("--ink-muted") || "#5C564A"; // Achsen/Labels
+    MUTED = INK2; // Marken (target/min/max/maxAllowed)
+    AXIS_LINE = rgba(INK, 0.16);
+    GRID_LINE = rgba(INK, 0.07);
+  }
+
+  readTheme();
 
   // Ringbuffer pro Serie: [[t_ms, value], ...]; null-Werte malt echarts als Luecke
   var repData = []; // beobachtete Pods
@@ -153,7 +187,7 @@ echarts.use([LineChart, GridComponent, DataZoomComponent, MarkLineComponent, Can
   }
 
   // Handgebautes HTML-Legende mit echtem Strich-Swatch.
-  // items: [{ label, meta, sw }] — sw = zusatzklasse des Swatches (Farbe/Linie)
+  // items: [{ label, meta, sw }] - sw = zusatzklasse des Swatches (Farbe/Linie)
   function buildLegend(container, items) {
     if (!container || container.childNodes.length) return;
     items.forEach(function (it) {
@@ -224,14 +258,14 @@ echarts.use([LineChart, GridComponent, DataZoomComponent, MarkLineComponent, Can
           height: 16,
           start: 0,
           end: 100,
-          borderColor: "rgba(33,29,25,0.16)",
-          backgroundColor: "rgba(33,29,25,0.04)",
-          fillerColor: "rgba(183,65,14,0.16)",
+          borderColor: AXIS_LINE,
+          backgroundColor: rgba(INK, 0.04),
+          fillerColor: rgba(ACCENT, 0.16),
           handleStyle: { color: ACCENT, borderColor: ACCENT },
           moveHandleStyle: { color: ACCENT },
           dataBackground: {
-            lineStyle: { color: "rgba(33,29,25,0.3)" },
-            areaStyle: { color: "rgba(33,29,25,0.08)" },
+            lineStyle: { color: rgba(INK, 0.3) },
+            areaStyle: { color: rgba(INK, 0.08) },
           },
           textStyle: { color: INK2, fontFamily: MONO, fontSize: 10 },
         },
@@ -268,7 +302,7 @@ echarts.use([LineChart, GridComponent, DataZoomComponent, MarkLineComponent, Can
         data: repData,
         lineStyle: { width: 1.8, color: ACCENT },
         itemStyle: { color: ACCENT },
-        areaStyle: { color: ACCENT + "14" },
+        areaStyle: { color: rgba(ACCENT, 0.08) },
         markLine: markLine(marks),
       },
       {
@@ -369,27 +403,72 @@ echarts.use([LineChart, GridComponent, DataZoomComponent, MarkLineComponent, Can
 
   // ---- Chart-Lifecycle ----
 
+  // Achsen-Konfig pro Chart als Fabrik, damit ein Theme-Wechsel (hell/dunkel)
+  // die Basis-Optionen (Achsen, Gitter, DataZoom) mit frischen Farben neu bauen
+  // kann - vorgebaute Objekte wuerden die Farben der Bauzeit eingefroren tragen
+  var chartDefs = {};
+
   function ensureCharts() {
     if (!charts.rep && chartEl) {
       charts.rep = echarts.init(chartEl);
-      charts.rep.setOption(baseOption([
-        valueAxis("pods", maxWithHeadroom(1, 1), { interval: 1, axisLabel: { formatter: "{value}" } }),
-      ]));
+      chartDefs.rep = {
+        y: function () {
+          return [valueAxis("pods", maxWithHeadroom(1, 1), { interval: 1, axisLabel: { formatter: "{value}" } })];
+        },
+        right: undefined,
+      };
+      charts.rep.setOption(baseOption(chartDefs.rep.y(), chartDefs.rep.right));
     }
     if (!charts.util && utilChartEl) {
       charts.util = echarts.init(utilChartEl);
-      charts.util.setOption(baseOption([
-        valueAxis("% of requests", maxWithHeadroom(100, 50), { axisLabel: { formatter: "{value}%" } }),
-      ]));
+      chartDefs.util = {
+        y: function () {
+          return [valueAxis("% of requests", maxWithHeadroom(100, 50), { axisLabel: { formatter: "{value}%" } })];
+        },
+        right: undefined,
+      };
+      charts.util.setOption(baseOption(chartDefs.util.y(), chartDefs.util.right));
     }
     if (!charts.vpa && vpaChartEl) {
       charts.vpa = echarts.init(vpaChartEl);
-      charts.vpa.setOption(baseOption([
-        valueAxis("cpu (m)", maxWithHeadroom(100, 50)),
-        valueAxis("memory (Mi)", maxWithHeadroom(128, 64), { position: "right", splitLine: { show: false } }),
-      ], 44));
+      chartDefs.vpa = {
+        y: function () {
+          return [
+            valueAxis("cpu (m)", maxWithHeadroom(100, 50)),
+            valueAxis("memory (Mi)", maxWithHeadroom(128, 64), { position: "right", splitLine: { show: false } }),
+          ];
+        },
+        right: 44,
+      };
+      charts.vpa.setOption(baseOption(chartDefs.vpa.y(), chartDefs.vpa.right));
     }
     applyRunZoom(); // Event kam evtl. vor der Chart-Init
+  }
+
+  function rebaseCharts() {
+    Object.keys(charts).forEach(function (k) {
+      var def = chartDefs[k];
+      if (charts[k] && def) charts[k].setOption(baseOption(def.y(), def.right));
+    });
+    // baseOption setzt dataZoom (start:0, end:100) zurueck - Run-Zoom wieder
+    // herstellen, sonst kippt das Fenster beim Theme-Wechsel auf volle Breite
+    applyRunZoom();
+  }
+
+  // Dark-Mode-Wechsel live mitziehen: theme.js (laeuft als parser-blocking
+  // Script vor diesem defer-Bundle) feuert nach dem Toggle das Event
+  // "themechange". Der eigene mq-Listener ist Fallback, falls theme.js fehlt.
+  function onThemeChange() {
+    readTheme();
+    rebaseCharts();
+    renderAll();
+  }
+
+  window.addEventListener("themechange", onThemeChange);
+  var mq = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)");
+  if (mq) {
+    if (mq.addEventListener) mq.addEventListener("change", onThemeChange);
+    else if (mq.addListener) mq.addListener(onThemeChange); // Safari < 14
   }
 
   // dataZoom linke Kante auf den Run-Start setzen (5 s Puffer), rechte Kante
@@ -550,7 +629,7 @@ echarts.use([LineChart, GridComponent, DataZoomComponent, MarkLineComponent, Can
   }
 
   function setStatus(ok) {
-    // kein Status-Text im Panel — offline wird nur gedimmt
+    // kein Status-Text im Panel - offline wird nur gedimmt
     root.classList.toggle("lm-offline", !ok);
   }
 
