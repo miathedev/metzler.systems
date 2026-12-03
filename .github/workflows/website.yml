@@ -52,25 +52,22 @@ jobs:
           for f in "${scripts[@]}"; do bash -n "$f"; done
           shellcheck "${scripts[@]}"
 
-      - name: pre-commit.sh gegen das Push-Delta (Temp-Index, echter Index bleibt leer)
+      - name: pre-commit.sh gegen das Push-Delta
         run: |
           # Hooks laufen lokal via .githooks; hier gegen das Delta des Pushes.
-          # GIT_INDEX_FILE verlegt den Index auf eine Temp-Datei, damit nichts
-          # am echten Checkout-Index passiert.
-          export GIT_INDEX_FILE="$RUNNER_TEMP/pre-commit-idx"
-          git read-tree HEAD
+          # Der Runner-Checkout ist disposable: HEAD per reset --soft auf den
+          # Before-Commit legen - der Index steht nach dem Checkout bereits auf
+          # After, damit zeigt git diff --cached genau das Push-Delta (neuer
+          # Dateiinhalt via git show :$f), genau wie beim lokalen Hook.
           if [ "${{ github.event_name }}" = "push" ] && git cat-file -e "${{ github.event.before }}" 2>/dev/null; then
-            RANGE="${{ github.event.before }}..${{ github.event.after }}"
+            echo "Delta: ${{ github.event.before }}..${{ github.event.after }}"
+            git reset --soft "${{ github.event.before }}"
           else
-            RANGE="HEAD~1..HEAD"  # workflow_dispatch ohne before/after
-          fi
-          echo "Delta: $RANGE"
-          git diff "$RANGE" > "$RUNNER_TEMP/delta.patch"
-          if [ -s "$RUNNER_TEMP/delta.patch" ]; then
-            git apply --cached --binary "$RUNNER_TEMP/delta.patch"
+            echo "Delta: HEAD~1..HEAD (workflow_dispatch)"
+            git reset --soft HEAD~1
           fi
           # gitleaks laeuft als lokaler Hook (auto-install lokal); im Runner
-          # skppen wir ihn, GitHub Secret Scanning deckt Push ab
+          # skippen wir ihn, GitHub Secret Scanning deckt Push ab
           SKIP=gitleaks bash pre-commit.sh
 
   build-and-push:
