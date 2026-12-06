@@ -51,6 +51,16 @@
       ],
       "minimumReleaseAge": "14 days",
       "automerge": true
+    },
+    {
+      "matchManagers": [
+        "terraform",
+        "terraform-version"
+      ],
+      "groupName": "terraform",
+      "minimumReleaseAge": "14 days",
+      "commitMessageTopic": "terraform",
+      "automerge": false
     }
   ]
 }

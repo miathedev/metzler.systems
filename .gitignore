@@ -56,3 +56,18 @@ site/assets/jsconfig.json
 
 # Meine TODO Liste
 TODO.md
+
+# Terraform: lokaler Provider-Cache, State, Plan-Artefakte und Var-Dateien bleiben
+# lokal. .terraform.lock.hcl und .terraform-version werden dagegen gecommittet
+# (reproduzierbare Provider- und CLI-Versionen).
+terraform/.terraform/
+terraform/terraform.tfstate
+terraform/terraform.tfstate.*
+terraform/terraform.tfstate.d/
+terraform/*.tfplan
+terraform/crash.log
+terraform/*.tfvars
+terraform/*.tfvars.json
+# lokale Overrides sollen nie im Repo landen
+terraform/override.tf
+terraform/override.tf.json

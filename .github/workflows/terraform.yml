@@ -1,0 +1,136 @@
+# terraform.yml: CI fuer den Terraform-Layer — im PR/push fmt/validate/tflint +
+name: terraform
+
+on:
+  pull_request:
+    paths:
+      - 'terraform/**'
+      - '.github/workflows/terraform.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'terraform/**'
+      - '.github/workflows/terraform.yml'
+  schedule:
+    - cron: '0 6 * * 1' # woechentlich Montag 06:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: fmt + validate + tflint + trivy config
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: terraform-lint-${{ github.ref }}
+      cancel-in-progress: true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+
+      # CLI-Version aus terraform/.terraform-version lesen (setup-terraform liest kein Version-File in Unterordnern)
+      - name: Terraform-Version ermitteln
+        id: tfver
+        run: echo "version=$(cat terraform/.terraform-version)" >> "$GITHUB_OUTPUT"
+
+      - name: Terraform bereitstellen
+        uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e  # v4.0.1
+        with:
+          terraform_version: ${{ steps.tfver.outputs.version }}
+
+      - name: tflint bereitstellen
+        uses: terraform-linters/setup-tflint@6ffdbaa3be476b3431f7275c26966ef32ff60337  # v6.3.2
+
+      # kein HCP-Login noetig: Backend abschalten, nur Provider installieren
+      - name: init ohne Backend
+        run: terraform -chdir=terraform init -backend=false -input=false
+
+      - name: terraform fmt -check
+        run: terraform -chdir=terraform fmt -check -recursive
+
+      - name: terraform validate
+        run: terraform -chdir=terraform validate
+
+      - name: tflint (Plugin aus terraform/.tflint.hcl)
+        run: |
+          tflint --init --chdir=terraform
+          tflint --chdir=terraform
+
+      # gleicher Scanner wie die Image-Workflows — Kontinuitaet in der CI
+      - name: trivy config
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25  # v0.36.0
+        with:
+          scan-type: config
+          scan-ref: terraform/
+          skip-dirs: '**/.terraform'
+          format: table
+          severity: CRITICAL,HIGH
+          exit-code: '1'
+
+  drift:
+    name: Drift-Check (plan -detailed-exitcode)
+    # vor dem ersten apply ist exit code 2 (pending import) erwartet
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: write # Drift-Issue bei failure
+    concurrency:
+      group: terraform-drift
+      cancel-in-progress: false
+    env:
+      TF_TOKEN_app_terraform_io: ${{ secrets.TF_TOKEN_app_terraform_io }}
+      TF_VAR_netcup_server_id: ${{ secrets.TF_VAR_netcup_server_id }}
+      TF_VAR_netcup_user_id: ${{ secrets.TF_VAR_netcup_user_id }}
+      TF_VAR_netcup_scp_refresh_token: ${{ secrets.TF_VAR_netcup_scp_refresh_token }}
+      TF_VAR_hcloud_token: ${{ secrets.TF_VAR_hcloud_token }}
+      TF_VAR_ssh_public_key: ${{ secrets.TF_VAR_ssh_public_key }}
+      # '[]' Fallback: leeres Secret waere fuer list(string) kein valider Wert
+      TF_VAR_ssh_allowed_sources: ${{ secrets.TF_VAR_ssh_allowed_sources || '[]' }}
+      TF_VAR_server_ipv6: ${{ secrets.TF_VAR_server_ipv6 }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+
+      - name: Terraform-Version ermitteln
+        id: tfver
+        run: echo "version=$(cat terraform/.terraform-version)" >> "$GITHUB_OUTPUT"
+
+      - name: Terraform bereitstellen
+        uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e  # v4.0.1
+        with:
+          terraform_version: ${{ steps.tfver.outputs.version }}
+
+      - name: init gegen den HCP-Remote-State
+        run: terraform -chdir=terraform init -input=false
+
+      # exit code 2 = Drift -> Job schlaegt fehl und meldet sich
+      - name: plan -detailed-exitcode
+        run: |
+          set +e
+          terraform -chdir=terraform plan -detailed-exitcode -input=false -no-color -lock-timeout=120s > /tmp/tf-plan.txt 2>&1
+          code=$?
+          set -e
+          # Plan-Log kurz: oeffentliche Actions-Logs, IP kaeme im Klartext
+          tail -n 5 /tmp/tf-plan.txt
+          if [ "$code" -eq 2 ]
+          then
+            # Marker: nur echter Drift (exit 2) alarmiert, Plan-Fehler nicht
+            touch /tmp/tf-drift
+            echo "DRIFT ERKANNT - Realzustand weicht vom Terraform-State ab (Details siehe Issue)"
+            exit 1
+          fi
+          exit "$code"
+
+      # aktive Alarmierung: nur bei echtem Drift (exit 2) ein Issue anlegen
+      - name: Drift-Issue anlegen
+        if: failure() && hashFiles('/tmp/tf-drift') != ''
+        uses: peter-evans/create-issue-from-file@fca9117c27cdc29c6c4db3b86c48e4115a786710  # v6.0.0
+        with:
+          title: 'Terraform-Drift erkannt (Workspace metzler-systems)'
+          content-file: /tmp/tf-plan.txt
+          labels: terraform, drift

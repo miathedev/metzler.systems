@@ -1,0 +1,14 @@
+#cloud-config
+hostname: ${fqdn}
+ssh_pwauth: false
+package_update: true
+packages:
+  # open-iscsi und lvm2 sind die Host-Voraussetzungen fuer openebs-lvmlocalpv
+  - curl
+  - open-iscsi
+  - lvm2
+  # unattended-upgrades bringt die Default-Konfig (taegliche Security-Updates) mit
+  - unattended-upgrades
+runcmd:
+  - systemctl enable --now iscsid
+  - curl -sfL https://raw.githubusercontent.com/k3s-io/k3s/v1.37.3+k3s1/install.sh | INSTALL_K3S_VERSION="v1.37.3+k3s1" INSTALL_K3S_EXEC="--disable=traefik,metrics-server --node-name k3s --node-ip ${server_ipv4} --tls-san ${fqdn} --tls-san ${server_ipv4} --write-kubeconfig-mode 600" sh -
