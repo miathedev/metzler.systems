@@ -46,7 +46,7 @@ GITLEAKS_VERSION="8.30.1"
 # optional mit Scope in Klammern. Merge-/fixup-/squash!-Commits siehe
 # check_commit_msg.
 COMMIT_MSG_PATTERN='^[A-Za-z][A-Za-z0-9_-]*(\([A-Za-z0-9_./-]+\))?: .+'
-# Verboten in Text-Inhalten (siehe check_typography): ";" (ausser als Teil
+# Verboten in Text-Inhalten (siehe check_typography): das Semikolon (ausser als Teil
 # eines HTML-Entities wie &amp;), jedes Nicht-ASCII-Zeichen ausser Buchstaben
 # mit Diakritika (ae/oe/ue/ss/...) und dem Paragraph-Zeichen, sowie Entities,
 # die auf solche Zeichen rendern (&mdash; usw.).
@@ -131,8 +131,8 @@ check_gitleaks() {
     echo "  keine gestageten Aenderungen — Scan uebersprungen"
     return 0
   fi
-  # --staged: nur das gestagete Diff wird gescannt; --redact: Secrets werden
-  # in der Ausgabe nicht im Klartext ausgegeben; --verbose: Fundstelle (Rule,
+  # --staged: nur das gestagete Diff wird gescannt, --redact: Secrets werden
+  # in der Ausgabe nicht im Klartext ausgegeben, --verbose: Fundstelle (Rule,
   # Datei, Zeile) wird angezeigt.
   "$bin" protect --staged --redact --no-banner --verbose
 }
@@ -174,7 +174,7 @@ check_commit_msg() {
 # typography — Text-Inhalte duerfen weder Semikola noch Nicht-ASCII-Zeichen
 # enthalten (ausser Buchstaben mit Diakritika und Paragraph-Zeichen).
 # Scannt die gestageten Versionen von site/content/, site/data/,
-# site/config/ und den READMEs; Code-Fences in Markdown (``` / ~~~) werden
+# site/config/ und den READMEs, Code-Fences in Markdown (``` / ~~~) werden
 # ausgelassen, weil dort z.B. Shell-Semikola legitim sind.
 # Code-Dateien der Site (site/assets, site/layouts, site/static, site/tools,
 # site/Dockerfile) duerfen samt Kommentaren nur ASCII plus Diakritika
@@ -189,7 +189,7 @@ check_typography() {
     return 0
   fi
   # Prosa-Dateien: Semikolon und Nicht-ASCII verboten (Code-Fences in .md ausgenommen)
-  # Code-Dateien der Site: nur ASCII plus Diakritika, auch in Kommentaren;
+  # Code-Dateien der Site: nur ASCII plus Diakritika, auch in Kommentaren,
   # Semikola erlaubt (die sind dort Code, keine Prosa)
   local prose_re='^(README\.md|site/README\.md|site/content/.*\.md|site/data/.*\.yaml|site/config/.*\.yaml)$'
   local code_re='^site/(assets|layouts|static|tools)/.*\.(js|css|html|svg|py|txt|md)$|^site/Dockerfile$'
@@ -353,7 +353,7 @@ check_no_remote_ips() {
     return 0
   fi
   while IFS= read -r f; do
-    # -I ueberspringt Binaerdateien; git show :$f liest die gestagete Version
+    # -I ueberspringt Binaerdateien, git show :$f liest die gestagete Version
     out="$(git show ":$f" 2>/dev/null | grep -InEo -e "$IPV4_RE" -e "$IPV6_RE" | LC_ALL=C awk -v f="$f" '
       {
       if (!match($0, /^[0-9]+:/)) next
@@ -515,6 +515,41 @@ check_file_headers() {
 }
 
 # ---------------------------------------------------------------------------
+# comment_semicolons — Kommentarzeilen duerfen kein Semikolon enthalten
+# ---------------------------------------------------------------------------
+check_comment_semicolons() {
+  local files f out bad=0
+  if git diff --cached --quiet; then
+    echo "  keine gestageten Aenderungen, Check uebersprungen"
+    return 0
+  fi
+  files="$(git diff --cached --name-only --diff-filter=ACMR || true)"
+  if [[ -z "$files" ]]; then
+    echo "  keine gestageten Dateien"
+    return 0
+  fi
+  while IFS= read -r f; do
+    case "$f" in
+      *.json|*.lock|*.sum|node_modules/*|site/public/*|.bin/*|flux/cluster/infomaniak/gotk-components.yaml)
+        continue ;;
+      *.sh|*.bash|*.py|*.tf|*.yml|*.yaml|*.toml|*.hcl|*.js|*.ts|Dockerfile*|.gitignore|.dockerignore|.npmrc)
+        out="$(set -o pipefail; git show ":$f" 2>/dev/null | LC_ALL=C.UTF-8 grep -nP -I '^[[:space:]]*(#|//).*(?<!&[A-Za-z0-9#]{1,10});' || true)" ;;
+      *)
+        continue ;;
+    esac
+    if [[ -n "$out" ]]; then
+      printf '%s\n' "$out" | awk -v f="$f" '{print f ":" $0}'
+      bad=1
+    fi
+  done <<< "$files"
+  if ((bad)); then
+    echo "  verboten: Semikolon in Kommentarzeile (harte Regel, HTML-Entities wie &amp; ausgenommen)" >&2
+    return 1
+  fi
+  return 0
+}
+
+# ---------------------------------------------------------------------------
 # Check-Registry — hier landen kuenftig weitere Checks
 # ---------------------------------------------------------------------------
 
@@ -525,6 +560,7 @@ CHECKS=(
   check_docker_digests
   check_file_headers
   check_typography
+  check_comment_semicolons
   check_ruff
   check_helm
 )

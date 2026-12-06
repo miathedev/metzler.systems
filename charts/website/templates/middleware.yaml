@@ -22,7 +22,7 @@ spec:
 {{- if .Values.ingress.wwwRedirect.enabled }}
 ---
 # www -> Apex: permanente Umleitung (308). Die Regex greift nur auf den
-# www-Host; Requests an den Apex matchen nicht und laufen unveraendert durch.
+# www-Host, Requests an den Apex matchen nicht und laufen unveraendert durch.
 # Single-Quoted: Backslash und ${1} bleiben literal fuer Traefiks Regexp-Expand.
 apiVersion: traefik.io/v1alpha1
 kind: Middleware

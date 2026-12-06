@@ -68,7 +68,7 @@ async def _status_cached() -> dict:
 
 def _client_ip(request: Request) -> str:
     # Hinter Traefik steht die echte Client-IP RECHTS in X-Forwarded-For
-    # (Traefik haengt sie an); links stehen client-gesetzte Werte, die sich
+    # (Traefik haengt sie an), links stehen client-gesetzte Werte, die sich
     # spoofen lassen und das Rate-Limit umgehen wuerden. Lokal (kein Proxy)
     # zaehlt der direkte Peer.
     xff = request.headers.get("x-forwarded-for")

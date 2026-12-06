@@ -32,7 +32,7 @@ env:
   LOAD_ALLOWED_ORIGINS: "https://metzler.systems,https://metzler.systems:8443"
 k6:
   resources:
-    # k6 (Go) ist effizient; im kind single-node hoeher, damit der Job selbst
+    # k6 (Go) ist effizient, im kind single-node hoeher, damit der Job selbst
     # nicht zum Bottleneck wird, bevor die website skaliert.
     requests:
       cpu: 200m

@@ -123,7 +123,7 @@ networkPolicy:
   # networkPolicy.k8sApiCIDRs/k8sApiPorts). Dev/kind behaelt 0.0.0.0/0.
   k8sApiCIDRs:
     - 0.0.0.0/0
-  # 443 = Service-Port; zusaetzlich targetPort fuer CNIs mit post-DNAT-Policy
+  # 443 = Service-Port, zusaetzlich targetPort fuer CNIs mit post-DNAT-Policy
   # (Calico) — in prod setzt das Secret `k8s-api-endpoint` beides.
   k8sApiPorts:
     - 443

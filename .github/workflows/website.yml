@@ -4,7 +4,7 @@
 name: website-image
 
 # Auslöser: Änderungen an site/, den dev-Skripten/Hooks (shell-Job) oder diesem
-# Workflow. Actions sind auf Commit-SHA gepinnt (immutable); Renovate
+# Workflow. Actions sind auf Commit-SHA gepinnt (immutable), Renovate
 # aktualisiert die SHAs automatisch (pinDigests in renovate.json).
 
 on:
@@ -54,7 +54,7 @@ jobs:
 
       - name: pre-commit.sh gegen das Push-Delta
         run: |
-          # Hooks laufen lokal via .githooks; hier gegen das Delta des Pushes.
+          # Hooks laufen lokal via .githooks, hier gegen das Delta des Pushes.
           # Der Runner-Checkout ist disposable: HEAD per reset --soft auf den
           # Before-Commit legen - der Index steht nach dem Checkout bereits auf
           # After, damit zeigt git diff --cached genau das Push-Delta (neuer
@@ -66,12 +66,12 @@ jobs:
             echo "Delta: HEAD~1..HEAD (workflow_dispatch)"
             git reset --soft HEAD~1
           fi
-          # gitleaks laeuft als lokaler Hook (auto-install lokal); im Runner
+          # gitleaks laeuft als lokaler Hook (auto-install lokal), im Runner
           # skippen wir ihn, GitHub Secret Scanning deckt Push ab
           SKIP=gitleaks bash pre-commit.sh
 
   build-and-push:
-    # Erst bauen/pushen, wenn der shell-Check grün ist; der Tag-Bump passiert
+    # Erst bauen/pushen, wenn der shell-Check grün ist, der Tag-Bump passiert
     # absichtlich NICHT hier, sondern erst in bump-tag nach dem Image-Scan.
     needs: shell
     runs-on: ubuntu-latest
@@ -166,7 +166,7 @@ jobs:
         run: |
           # metadata-action pusht type=sha,format=short -> Tag "sha-<7 Zeichen>".
           # Der Chart-Tag muss exakt dazu passen, sonst schlaegt der Image-Pull fehl.
-          # Checkout pinnt auf den Run-SHA; inzwischen kann ein anderer
+          # Checkout pinnt auf den Run-SHA, inzwischen kann ein anderer
           # bump-tag-Job gepusht haben -> immer auf den aktuellen main-Tip
           # legen, sonst schlaegt der Push mit "fetch first" fehl.
           git fetch origin main

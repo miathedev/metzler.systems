@@ -99,7 +99,7 @@ echarts.use([LineChart, GridComponent, DataZoomComponent, MarkLineComponent, Can
 
   readTheme();
 
-  // Ringbuffer pro Serie: [[t_ms, value], ...]; null-Werte malt echarts als Luecke
+  // Ringbuffer pro Serie: [[t_ms, value], ...], null-Werte malt echarts als Luecke
   var repData = []; // beobachtete Pods
   var desData = []; // HPA desiredReplicas
   var utilData = { cpu: [], memory: [] }; // % vom request, aus HPA-Status
@@ -244,7 +244,7 @@ echarts.use([LineChart, GridComponent, DataZoomComponent, MarkLineComponent, Can
     return {
       backgroundColor: "transparent",
       animation: false, // updates kommen im Poll-Takt, kein extra Tweening
-      // bottom 64: Platz fuer Achsenlabels + Achsenname ueber dem Zoom-Slider;
+      // bottom 64: Platz fuer Achsenlabels + Achsenname ueber dem Zoom-Slider,
       // gridRight groesser, wenn rechts eine zweite y-Achse sitzt (vpa-Chart)
       grid: { left: 44, right: gridRight || 16, top: 32, bottom: 64 },
       xAxis: timeAxis(),
@@ -578,7 +578,7 @@ echarts.use([LineChart, GridComponent, DataZoomComponent, MarkLineComponent, Can
     Object.keys(vpaData).forEach(function (k) { trim(vpaData[k], cutoff); });
   }
 
-  // /state liefert {time, pods, hpa, vpa, deploy}; Sektionen mit "error" werden
+  // /state liefert {time, pods, hpa, vpa, deploy}, Sektionen mit "error" werden
   // uebersprungen, der Rest der Konsole bleibt brauchbar.
   function feedState(state) {
     if (!state || state.error) return false;

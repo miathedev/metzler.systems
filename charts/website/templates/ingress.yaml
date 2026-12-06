@@ -8,7 +8,7 @@ metadata:
     {{- include "website.labels" . | nindent 4 }}
   annotations:
     # Security-Header (HSTS + nosniff) aus diesem Chart (templates/middleware.yaml),
-    # danach der www->Apex-Redirect (308; matcht nur auf www, siehe wwwRedirect in values.yaml)
+    # danach der www->Apex-Redirect (308, matcht nur auf www, siehe wwwRedirect in values.yaml)
     traefik.ingress.kubernetes.io/router.middlewares: {{ .Release.Namespace }}-{{ include "website.fullname" . }}-headers@kubernetescrd{{- if .Values.ingress.wwwRedirect.enabled }},{{ .Release.Namespace }}-{{ include "website.fullname" . }}-www-redirect@kubernetescrd{{- end }}
     {{- with .Values.ingress.annotations }}
     {{- toYaml . | nindent 4 }}

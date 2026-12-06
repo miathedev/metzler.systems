@@ -14,7 +14,7 @@ spec:
     prefixes:
       - {{ .Values.rootPath | quote }}
 ---
-# Security-Header fuer die API-Antworten (nosniff; HSTS greift host-weit,
+# Security-Header fuer die API-Antworten (nosniff, HSTS greift host-weit,
 # sobald die website-Route sie setzt). CSP bewusst nicht gesetzt.
 apiVersion: traefik.io/v1alpha1
 kind: Middleware

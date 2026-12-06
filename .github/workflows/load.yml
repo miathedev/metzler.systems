@@ -5,7 +5,7 @@
 name: load-image
 
 # Auslöser: Änderungen an apps/load/ (oder diesem Workflow).
-# Actions sind auf Commit-SHA gepinnt (immutable); Renovate aktualisiert die
+# Actions sind auf Commit-SHA gepinnt (immutable), Renovate aktualisiert die
 # SHAs automatisch (pinDigests in renovate.json).
 
 on:
@@ -170,7 +170,7 @@ jobs:
         run: |
           # metadata-action pusht type=sha,format=short -> Tag "sha-<7 Zeichen>".
           # Der Chart-Tag muss exakt dazu passen, sonst schlaegt der Image-Pull fehl.
-          # Checkout pinnt auf den Run-SHA; inzwischen kann ein anderer
+          # Checkout pinnt auf den Run-SHA, inzwischen kann ein anderer
           # bump-tag-Job gepusht haben -> immer auf den aktuellen main-Tip
           # legen, sonst schlaegt der Push mit "fetch first" fehl.
           git fetch origin main

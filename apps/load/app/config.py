@@ -49,7 +49,7 @@ LOAD_K6_RESOURCES = _env_str(
 # --- Harte Limits fuer den oeffentlichen, auth-losen POST / -------------------
 # Self-DoS-Schutz: ein einzelner anonymer POST darf die eigene Site nicht mit
 # 100k rps fuer 1 h beschiessen. Per-Run-Overrides (Query-Params) werden auf
-# diese Caps clamped; die Env-Defaults (LOAD_RATE/LOAD_DURATION_S) gelten fuer
+# diese Caps clamped, die Env-Defaults (LOAD_RATE/LOAD_DURATION_S) gelten fuer
 # Button/CLI und duerfen vom Operator bewusst hoeher gesetzt werden.
 OVERRIDE_DURATION_MAX_S = 600  # max 10 min pro Per-Run-Override
 OVERRIDE_RATE_MAX = 2000  # max 2000 rps pro Per-Run-Override

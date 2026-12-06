@@ -172,7 +172,7 @@ spec:
 # Das Chart hängt `args` an die defaultArgs an, spätere Flags gewinnen.
 # Risiko: --kubelet-insecure-tls schaltet die TLS-Verifikation der
 # Kubelet-Verbindung aus (MITM im Clusternetz wäre möglich). Mangels IP-SANs
-# vorerst nötig; langfristig Kubelet-Certs mit IP-SANs oder TLS-Proxy, dann Flag entfernen.
+# vorerst nötig, langfristig Kubelet-Certs mit IP-SANs oder TLS-Proxy, dann Flag entfernen.
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:

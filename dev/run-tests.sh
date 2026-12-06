@@ -8,7 +8,7 @@
 #
 # Die Suiten spiegeln die Lint-Jobs der CI (.github/workflows/*.yml), brauchen
 # aber keinen kind-Cluster:
-#   shell   — bash -n ueber alle Shell-Skripte des Repos; shellcheck zusaetzlich,
+#   shell   — bash -n ueber alle Shell-Skripte des Repos, shellcheck zusaetzlich,
 #             falls lokal installiert (in der CI laeuft shellcheck immer, website.yml)
 #   load    — apps/load: ruff + vulture + pytest --cov in eigenem venv (.bin/)
 #   metric  — apps/metric: dasselbe

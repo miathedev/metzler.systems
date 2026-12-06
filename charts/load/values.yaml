@@ -28,7 +28,7 @@ fullnameOverride: ""
 # macht die StripPrefix-Middleware aus templates/middleware.yaml.
 rootPath: /api/load
 # Load-Run: Ziel (website-Service im selben Namespace), Dauer und k6-Rate/VUs.
-# Env wird 1:1 als name/value-Liste ins Deployment gerendert; die k6-Job-Details
+# Env wird 1:1 als name/value-Liste ins Deployment gerendert, die k6-Job-Details
 # (Image/ConfigMap/Ressourcen) haengt die App zusaetzlich aus values.k6 an.
 env:
   LOAD_TARGET_URL: "http://website:8080/"
@@ -129,7 +129,7 @@ ingress:
       hosts:
         - metzler.systems
 resources:
-  # Die load-App selbst ist duenn (nur Job-Orchestrierung); die Last erzeugt
+  # Die load-App selbst ist duenn (nur Job-Orchestrierung), die Last erzeugt
   # der k6-Run-Job (Ressourcen siehe values.k6.resources).
   limits:
     cpu: 250m

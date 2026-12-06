@@ -1,5 +1,5 @@
 # Default values for cluster-issuers.
-# Ein ClusterIssuer pro Eintrag; das website-Chart referenziert einen davon
+# Ein ClusterIssuer pro Eintrag, das website-Chart referenziert einen davon
 # ueber die Annotation cert-manager.io/cluster-issuer.
 email: ""
 
