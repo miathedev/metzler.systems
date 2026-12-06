@@ -41,6 +41,7 @@ variable "ssh_key_name" {
 
 variable "ssh_allowed_sources" {
   type        = list(string)
+  sensitive   = true
   default     = []
   description = "CIDR fuer zugriff"
 
@@ -52,6 +53,7 @@ variable "ssh_allowed_sources" {
 
 variable "server_ipv6" {
   type        = string
+  sensitive   = true
   default     = ""
   description = "Optionale globale IPv6 des Servers fuer AAAA-Records"
 
