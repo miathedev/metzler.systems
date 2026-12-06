@@ -1,0 +1,6 @@
+# Chart.yaml: StorageClass openebs-lvmpv fuer den OpenEBS LVM LocalPV CSI-Treiber
+apiVersion: v2
+name: openebs-lvmpv
+description: StorageClass fuer OpenEBS LVM LocalPV (provisioner local.csi.openebs.io)
+type: application
+version: 0.1.0

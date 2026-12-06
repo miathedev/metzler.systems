@@ -1,0 +1,12 @@
+# values.yaml: StorageClass-Parameter fuer OpenEBS LVM LocalPV
+storageClass:
+  name: openebs-lvmpv
+  reclaimPolicy: Delete
+  volumeBindingMode: WaitForFirstConsumer
+  allowVolumeExpansion: true
+  parameters:
+    storage: lvm
+    volgroup: vg0
+    fsType: ext4
+    # thinProvision: "yes"   # thick ist Default
+    # scheduler: CapacityWeighted   # Default ist SpaceWeighted

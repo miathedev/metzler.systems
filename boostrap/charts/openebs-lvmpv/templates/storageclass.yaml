@@ -1,0 +1,11 @@
+# storageclass.yaml: StorageClass, ueber die der LVM-CSI-Treiber PVCs automatisch auf LVs provisioniert
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: {{ .Values.storageClass.name }}
+provisioner: local.csi.openebs.io
+reclaimPolicy: {{ .Values.storageClass.reclaimPolicy }}
+volumeBindingMode: {{ .Values.storageClass.volumeBindingMode }}
+allowVolumeExpansion: {{ .Values.storageClass.allowVolumeExpansion }}
+parameters:
+  {{- toYaml .Values.storageClass.parameters | nindent 2 }}

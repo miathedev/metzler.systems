@@ -1,0 +1,35 @@
+# helmfile: Bootstrap fuer den neuen k3s-Cluster
+repositories:
+  - name: openebs-lvmlocalpv
+    url: https://openebs.github.io/lvm-localpv
+
+helmDefaults:
+  wait: true
+  timeout: 600
+  createNamespace: true
+  historyMax: 3
+
+releases:
+  - name: openebs-lvmlocalpv
+    namespace: openebs
+    labels:
+      app.kubernetes.io/name: lvm-localpv
+      app.kubernetes.io/managed-by: helmfile
+    chart: openebs-lvmlocalpv/lvm-localpv
+    version: 1.10.1
+    values:
+      - crd:
+          enabled: true
+        lvmNode:
+          kubeletDir: /var/lib/kubelet
+          # mkfs-Defaults pro Filesystem, hier ext4 leise mit lazy init
+          defaultFormatOptions:
+            ext4: "-q -E lazy_itable_init=1"
+  - name: openebs-lvmpv
+    namespace: openebs
+    labels:
+      app.kubernetes.io/name: openebs-lvmpv
+      app.kubernetes.io/managed-by: helmfile
+    chart: ./charts/openebs-lvmpv
+    needs:
+      - openebs/openebs-lvmlocalpv
