@@ -2,7 +2,7 @@
 # automatisch — die App erwartet aber /health statt /api/metrics/health
 # (uvicorn --root-path ist nur fuer Logging/URL-Generierung). Deshalb eine
 # StripPrefix-Middleware direkt im Chart, referenziert ueber die Ingress-
-# Annotation in ingress.yaml. Gilt fuer prod UND dev gleichermaßen.
+# Annotation in ingress.yaml. Gilt fuer prod UND dev gleichermassen.
 apiVersion: traefik.io/v1alpha1
 kind: Middleware
 metadata:

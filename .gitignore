@@ -26,7 +26,7 @@ charts/*/charts/
 *.orig
 *~
 .idea/
-# VSCode: alles lokal ignorieren, außer den geteilten Workspace-Dateien
+# VSCode: alles lokal ignorieren, ausser den geteilten Workspace-Dateien
 .vscode/*
 !.vscode/extensions.json
 !.vscode/settings.json
