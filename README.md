@@ -5,6 +5,7 @@ Infrastructure as Code meiner Website: https://metzler.systems
 [![website-image](https://github.com/miathedev/metzler.systems/actions/workflows/website.yml/badge.svg)](https://github.com/miathedev/metzler.systems/actions/workflows/website.yml)
 [![metric-image](https://github.com/miathedev/metzler.systems/actions/workflows/metric.yml/badge.svg)](https://github.com/miathedev/metzler.systems/actions/workflows/metric.yml)
 [![load-image](https://github.com/miathedev/metzler.systems/actions/workflows/load.yml/badge.svg)](https://github.com/miathedev/metzler.systems/actions/workflows/load.yml)
+[![terraform](https://github.com/miathedev/metzler.systems/actions/workflows/terraform.yml/badge.svg)](https://github.com/miathedev/metzler.systems/actions/workflows/terraform.yml)
 
 ## Was in diesem Repo lebt
 
@@ -13,6 +14,8 @@ Infrastructure as Code meiner Website: https://metzler.systems
 - `apps/load/`: Load-Service (FastAPI). Startet k6 als batch/v1-Job gegen die Website, damit der HPA-Skalierungsschritt als Stufe im Live-Graphen sichtbar wird
 - `charts/`: Helm-Charts fuer website, metric und load
 - `flux/cluster/infomaniak/`: GitOps-Deploy (Flux) auf die Infomaniak Public Cloud in der Schweiz
+- `terraform/`: Setup eines frischen Kubernetes Node auf OS und Hardware Ebene
+- `bootstrap/`: Setup eines frischen Kubernetes Node auf Kubernetes Ebene (Storage-Provisioner, ...)
 - `dev/`: lokaler kind-Stack, testet dieselben Charts ohne prod anzufassen (siehe `dev/README.md`)
 
 `apps/load/` und `apps/metric/` teilen sich absichtlich das Code-Skelett (config.py, k8s.py, ruff.toml, Dockerfile): zwei unabhaengige Deployables mit getrennter CI und getrennten Images, ganz ohne gemeinsames Paket. Wie bei den Helm-Charts (Copy-Paste-Hinweis in `dev/README.md`) wird die Dopplung bewusst in Kauf genommen, solange die Apps klein bleiben.
@@ -31,7 +34,18 @@ flowchart TB
         SRC --> CI
         CI --> GHCR
         CI -.->|"bump-tag commit<br/>aktualisiert den Chart-Tag"| SRC
+        TF["terraform/"]
+        BS["bootstrap/"]
     end
+
+    subgraph MIG["Baut und konfiguriert neuen Cluster"]
+        HCP["HCP <br>shared state"]
+        NC["Terraform konfiguriert nur den Server"]
+    end
+
+    HCP -.-> |"diff"| NC
+    HCP <-->|"State lesen/schreiben"| TF
+    TF -.-> NC
 
     subgraph CL["Kubernetes-Cluster: Infomaniak Public Cloud Schweiz"]
         FLUX["Flux: GitRepository main (Poll 1 min) + Kustomization<br/>path flux/cluster/infomaniak, prune, Reconcile alle 10 min"]
