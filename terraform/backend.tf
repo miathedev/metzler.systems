@@ -1,10 +1,6 @@
-# backend.tf: Remote State in HCP Terraform
+# backend.tf: State liegt lokal in terraform/terraform.tfstate (per .gitignore ausgeschlossen)
 terraform {
-  cloud {
-    organization = "miathedev"
-
-    workspaces {
-      name = "metzler-systems"
-    }
+  backend "local" {
+    path = "terraform.tfstate"
   }
 }

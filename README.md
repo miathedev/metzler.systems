@@ -39,12 +39,9 @@ flowchart TB
     end
 
     subgraph MIG["Baut und konfiguriert neuen Cluster"]
-        HCP["HCP <br>shared state"]
-        NC["Terraform konfiguriert nur den Server"]
+        NC["Terraform konfiguriert nur den Server<br/>State lokal in terraform/terraform.tfstate"]
     end
 
-    HCP -.-> |"diff"| NC
-    HCP <-->|"State lesen/schreiben"| TF
     TF -.-> NC
 
     subgraph CL["Kubernetes-Cluster: Infomaniak Public Cloud Schweiz"]
