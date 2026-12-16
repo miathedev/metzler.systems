@@ -72,3 +72,11 @@ experience:
       * Jenkins CI/CD maintenance and modernisation (pipeline parallelisation)
       * JUnit4 to JUnit5 migration, bugfixing in a production Java/Spring e-commerce platform
       * Tech stack: Jenkins, Java, Spring, JUnit
+
+# Zertifizierungen, rendern als eigene Section auf der Startseite (layouts/index.html)
+certifications:
+  - name: Certified Kubernetes Administrator (CKA)
+    issuer: Cloud Native Computing Foundation (CNCF)
+    date: '2026-12-16'
+    expires: '2028-12-16'
+    url: https://www.cncf.io/certification/cka/

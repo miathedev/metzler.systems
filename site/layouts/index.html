@@ -1,6 +1,7 @@
-{{/* index.html: Startseite - Hero, Experience, dann die Live-Metrics-Konsole
-     am Ende. Hero/Experience rendern aus data/profile.yaml, die Konsole aus
-     site.Params.live (Daten kommen zur Laufzeit von der metrics API). */}}
+{{/* index.html: Startseite - Hero, Experience, Certifications, dann die
+     Live-Metrics-Konsole am Ende. Hero/Experience/Certifications rendern aus
+     data/profile.yaml, die Konsole aus site.Params.live (Daten kommen zur
+     Laufzeit von der metrics API). */}}
 {{ define "main" }}
 {{- $p := hugo.Data.profile -}}
 <section class="hero wrap">
@@ -41,6 +42,25 @@
     {{- end }}
   </ol>
 </section>
+
+{{- with $p.certifications }}
+<section id="certifications" class="section wrap">
+  <header class="section-head">
+    <h2>Certifications</h2>
+  </header>
+  <ol class="xp-list">
+    {{- range . }}
+    <li class="xp-item">
+      <div class="xp-when">{{ (time .date).Format "Jan 2006" }}</div>
+      <div class="xp-body">
+        <h3 class="xp-role">{{ if .url }}<a href="{{ .url }}">{{ .name }}</a>{{ else }}{{ .name }}{{ end }}</h3>
+        <p class="xp-loc">{{ .issuer }}{{ with .expires }}, valid until {{ (time .).Format "Jan 2006" }}{{ end }}</p>
+      </div>
+    </li>
+    {{- end }}
+  </ol>
+</section>
+{{- end }}
 
 {{ partial "live-metrics.html" . }}
 

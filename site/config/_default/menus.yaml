@@ -7,6 +7,9 @@ main:
   - name: Experience
     url: /#experience
     weight: 30
+  - name: Certifications
+    url: /#certifications
+    weight: 45
   - name: Links
     url: /links/
     weight: 60
