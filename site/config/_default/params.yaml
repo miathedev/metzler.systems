@@ -1,8 +1,8 @@
 # params.yaml: eigene Site-Parameter (ersetzt die ehemalige HugoBlox-Konfiguration).
 
 name: "Mia Metzler"
-tagline: "DevOps & Site Reliability Engineer"
-description: "DevOps & Site Reliability Engineer, ~3 years of Kubernetes in production: GCP-to-self-hosted migration, HA platforms, Prometheus/Grafana/Loki observability, PKI/Vault security hardening."
+tagline: "Certified Kubernetes Admin, DevOps & SRE"
+description: "Certified Kubernetes Admin, DevOps & SRE, ~3 years of Kubernetes in production: GCP-to-self-hosted migration, HA platforms, Prometheus/Grafana/Loki observability, PKI/Vault security hardening."
 
 license:
   name: "CC BY-NC-SA 4.0"
