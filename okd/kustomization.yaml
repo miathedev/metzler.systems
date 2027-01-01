@@ -1,0 +1,10 @@
+# okd/kustomization.yaml: alles, was Argo CD aus diesem Repo auf OKD deployt
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: experimente
+resources:
+  - website.yaml
+  - metric.yaml
+  - load.yaml
+  # ConfigMap load-k6 mit demselben k6-Script wie im Helm-Chart
+  - ../charts/load/files

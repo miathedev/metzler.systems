@@ -19,6 +19,7 @@ from config import (
     LOAD_K6_CONFIGMAP,
     LOAD_K6_IMAGE,
     LOAD_K6_RESOURCES,
+    LOAD_K6_UID,
     LOAD_MAX_VUS,
     LOAD_RATE,
     LOAD_TARGET_URL,
@@ -46,7 +47,6 @@ core = client.CoreV1Api()  # nur fuer pods/log (k6-Summary aus dem Job-Log)
 
 # Label, ueber das alle Run-Jobs gefunden werden (Single-State + Status).
 RUN_LABEL_SELECTOR = "app.kubernetes.io/component=load-run"
-K6_UID = 12345  # USER des grafana/k6-Images
 
 # Serialisiert check+cleanup+create in create_run(): zwei parallele POSTs
 # (run_in_threadpool) duerfen nicht beide einen Run-Job anlegen. Chart hat
@@ -103,6 +103,11 @@ def _job_body(duration_s: int, rate: int, source: str, signals) -> dict:
     }
     if signals:
         annotations["metzler.systems/load-signals"] = json.dumps(signals)[:1000]
+    # LOAD_K6_UID 0: User-ID und fsGroup vergibt der Cluster (OpenShift/OKD)
+    pod_user = {"fsGroup": LOAD_K6_UID} if LOAD_K6_UID else {}
+    container_user = (
+        {"runAsUser": LOAD_K6_UID, "runAsGroup": LOAD_K6_UID} if LOAD_K6_UID else {}
+    )
     return {
         "apiVersion": "batch/v1",
         "kind": "Job",
@@ -122,7 +127,7 @@ def _job_body(duration_s: int, rate: int, source: str, signals) -> dict:
                     # k6 braucht keinen K8s-API-Zugriff — Token nicht mounten.
                     "automountServiceAccountToken": False,
                     "securityContext": {
-                        "fsGroup": K6_UID,
+                        **pod_user,
                         "seccompProfile": {"type": "RuntimeDefault"},
                     },
                     "containers": [
@@ -132,15 +137,16 @@ def _job_body(duration_s: int, rate: int, source: str, signals) -> dict:
                             "command": ["k6", "run", "/scripts/loadtest.js"],
                             "env": [
                                 {"name": "K6_TARGET_URL", "value": LOAD_TARGET_URL},
-                                {"name": "K6_DURATION", "value": f"{duration_s}s"},
+                                # Nicht K6_DURATION/K6_VUS: das sind eingebaute
+                                # k6-Optionen, sie schalten das Szenario samt Rate ab
+                                {"name": "RUN_DURATION", "value": f"{duration_s}s"},
                                 {"name": "K6_RATE", "value": str(rate)},
-                                {"name": "K6_VUS", "value": str(LOAD_VUS)},
+                                {"name": "RUN_VUS", "value": str(LOAD_VUS)},
                                 {"name": "K6_MAX_VUS", "value": str(LOAD_MAX_VUS)},
                             ],
                             "securityContext": {
                                 "runAsNonRoot": True,
-                                "runAsUser": K6_UID,
-                                "runAsGroup": K6_UID,
+                                **container_user,
                                 "allowPrivilegeEscalation": False,
                                 "readOnlyRootFilesystem": True,
                                 "capabilities": {"drop": ["ALL"]},

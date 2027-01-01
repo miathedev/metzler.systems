@@ -59,7 +59,7 @@ spec:
             - name: LOAD_K6_IMAGE
               value: {{ .Values.k6.image | quote }}
             - name: LOAD_K6_CONFIGMAP
-              value: {{ default (printf "%s-k6" (include "load.fullname" .)) .Values.k6.scriptConfigMap | quote }}
+              value: {{ default (include "load.k6ConfigMap" .) .Values.k6.scriptConfigMap | quote }}
             - name: LOAD_K6_RESOURCES
               value: {{ .Values.k6.resources | toJson | quote }}
           ports:

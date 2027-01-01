@@ -1,0 +1,10 @@
+# charts/load/files/kustomization.yaml: k6-Script als ConfigMap fuer OKD (okd/kustomization.yaml), Helm nutzt diese Datei nicht
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+configMapGenerator:
+  - name: load-k6
+    files:
+      - loadtest.js
+generatorOptions:
+  # Die load-App sucht die ConfigMap unter genau diesem Namen
+  disableNameSuffixHash: true

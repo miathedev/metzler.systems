@@ -1,6 +1,6 @@
 // k6-Load-Script fuer die website — wird als ConfigMap (templates/
 // k6-script-configmap.yaml) in den Run-Job gemountet und von der load-App
-// via Env konfiguriert (K6_* kommen aus charts/load values.k6/env).
+// via Env konfiguriert (K6_* und RUN_* kommen aus charts/load values.k6/env).
 import http from "k6/http";
 import { check } from "k6";
 
@@ -12,8 +12,8 @@ export const options = {
       executor: "constant-arrival-rate",
       rate: Number(__ENV.K6_RATE || "1000"),
       timeUnit: "1s",
-      duration: __ENV.K6_DURATION || "5m",
-      preAllocatedVUs: Number(__ENV.K6_VUS || "100"),
+      duration: __ENV.RUN_DURATION || "5m",
+      preAllocatedVUs: Number(__ENV.RUN_VUS || "100"),
       maxVUs: Number(__ENV.K6_MAX_VUS || "600"),
       gracefulStop: "30s",
     },

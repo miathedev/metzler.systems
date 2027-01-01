@@ -1,0 +1,32 @@
+# okd/metric.yaml: Metrics-API fuer die Live-Anzeige, Application via Crossplane
+apiVersion: experimente.metzler.systems/v1alpha1
+kind: Application
+metadata:
+  name: metric
+  namespace: experimente
+spec:
+  # Pfad hinter dem fixen Prefix ghcr.io/miathedev/
+  image: metzler.systems/metric
+  tag: sha-7bce35d
+  port: 8080
+  replicas: 1
+  probePath: /health
+  # Rechte auf die K8s-API, definiert in okd-cluster (workloads/experimente/website-rights.yaml)
+  serviceAccount: metric
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 100m
+      memory: 256Mi
+  gateway:
+    enabled: true
+    host: metzler.systems
+    # Der Router entfernt den Pfad, die App sieht nur /health, /state
+    path: /api/metrics
+    public: true
+    # Anfragen pro IP in 3 Sekunden
+    rateLimit: 30
+  tls:
+    issuer: letsencrypt-dns

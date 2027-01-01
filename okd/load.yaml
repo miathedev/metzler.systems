@@ -1,0 +1,35 @@
+# okd/load.yaml: Load-Service, startet k6 als Job, Application via Crossplane
+apiVersion: experimente.metzler.systems/v1alpha1
+kind: Application
+metadata:
+  name: load
+  namespace: experimente
+spec:
+  # Pfad hinter dem fixen Prefix ghcr.io/miathedev/
+  image: metzler.systems/load
+  tag: sha-7bce35d
+  port: 8080
+  replicas: 1
+  probePath: /health
+  # Rechte auf die K8s-API, definiert in okd-cluster (workloads/experimente/website-rights.yaml)
+  serviceAccount: load
+  env:
+    # 0 = OKD vergibt die User-ID des k6-Jobs, eine feste lehnt die SCC restricted-v2 ab
+    LOAD_K6_UID: "0"
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 250m
+      memory: 128Mi
+  gateway:
+    enabled: true
+    host: metzler.systems
+    # Der Router entfernt den Pfad, die App sieht nur /health, /status
+    path: /api/load
+    public: true
+    # Anfragen pro IP in 3 Sekunden
+    rateLimit: 30
+  tls:
+    issuer: letsencrypt-dns

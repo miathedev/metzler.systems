@@ -42,6 +42,8 @@ USER root
 RUN apk upgrade --no-cache
 # server_tokens off: keine Versionsnummer im Server-Header / auf Fehlerseiten
 COPY nginx/server_tokens.conf /etc/nginx/conf.d/server_tokens.conf
+# relative Weiterleitungen und www -> Apex
+COPY nginx/redirects.conf nginx/www-redirect.conf /etc/nginx/conf.d/
 
 USER nginx
 COPY --from=build /src/public/ /usr/share/nginx/html/

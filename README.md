@@ -14,6 +14,7 @@ Infrastructure as Code meiner Website: https://metzler.systems
 - `apps/load/`: Load-Service (FastAPI). Startet k6 als batch/v1-Job gegen die Website, damit der HPA-Skalierungsschritt als Stufe im Live-Graphen sichtbar wird
 - `charts/`: Helm-Charts fuer website, metric und load
 - `flux/cluster/infomaniak/`: GitOps-Deploy (Flux) auf die Infomaniak Public Cloud in der Schweiz
+- `okd/`: Deploy auf OKD (Argo CD), bestellt website, metric und load als Crossplane-`Application`
 - `terraform/`: Setup eines frischen Kubernetes Node auf OS und Hardware Ebene
 - `bootstrap/`: Setup eines frischen Kubernetes Node auf Kubernetes Ebene (Storage-Provisioner, ...)
 - `dev/`: lokaler kind-Stack, testet dieselben Charts ohne prod anzufassen (siehe `dev/README.md`)
@@ -144,6 +145,12 @@ dev/teardown.sh           # Cluster herunterfahren, kubectl-Kontext wiederherste
 ```
 
 Danach im Browser: https://metzler.systems/ (Live-Metrics-Konsole), https://metzler.systems/api/metrics/state, https://metzler.systems/api/load/status. Ist Host-Port 80/443 belegt, laufen die URLs stattdessen auf Port 8443 (gibt setup.sh aus).
+
+## Deploy auf OKD
+
+Argo CD im Repo `okd-cluster` liest den Ordner `okd/` und legt daraus drei Objekte vom Typ `Application` im Namespace `experimente` an. Die Crossplane-Composition dazu (`platform/crossplane/apis/application.yaml` in `okd-cluster`) macht daraus Deployment, Service, Ingress und HPA. Neue Image-Tags traegt die CI wie bei den Helm-Charts selbst ein.
+
+Unterschiede zu Infomaniak: Es gibt keinen VPA (die Startseite blendet das Chart aus), die Umleitung von www macht nginx, und die Rate-Limits setzt der OKD-Router.
 
 ## Quellen:
 * CSS-Framework: MUI CSS https://www.muicss.com/ (Vendor-CSS aus dem npm-Paket `muicss`, umgefärbt in `site/assets/css/custom.css`)

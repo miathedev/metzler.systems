@@ -39,11 +39,11 @@ env:
   # CSRF: erlaubte Origins fuer POST /api/load/ (Browser schicken Origin mit)
   LOAD_ALLOWED_ORIGINS: "https://metzler.systems"
 # k6-Run-Job: wird von der App pro Load-Run als batch/v1-Job erstellt
-# (Script als ConfigMap <fullname>-k6 aus templates/k6-script-configmap.yaml).
+# (Script als ConfigMap aus templates/k6-script-configmap.yaml).
 k6:
   # renovate: datasource=docker depName=grafana/k6 (Digest-Pin via renovate.json)
   image: grafana/k6:2.4.0@sha256:d41bb79cd8de5a7ad619b53570e3712633e8bff0937010a5c6c57a4747e7a276
-  # leer = Default <fullname>-k6 (ConfigMap oben)
+  # leer = Default <fullname>-k6-<Hash des Scripts>
   scriptConfigMap: ""
   resources:
     requests:

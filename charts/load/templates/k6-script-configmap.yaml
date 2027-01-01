@@ -1,9 +1,9 @@
 # k6-Script fuer die Run-Jobs: die load-App mountet diese ConfigMap in jeden
-# k6-Job (files/loadtest.js, Env K6_* konfiguriert Rate/Dauer/Ziel).
+# k6-Job (files/loadtest.js, Env K6_* und RUN_* konfiguriert Rate/Dauer/Ziel).
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: {{ include "load.fullname" . }}-k6
+  name: {{ include "load.k6ConfigMap" . }}
   labels:
     {{- include "load.labels" . | nindent 4 }}
 # Kyverno-Policy (charts/kyverno-policies): ConfigMaps muessen immutable sein

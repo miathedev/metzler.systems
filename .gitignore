@@ -71,3 +71,6 @@ terraform/*.tfvars.json
 # lokale Overrides sollen nie im Repo landen
 terraform/override.tf
 terraform/override.tf.json
+
+# Patches
+*.patch

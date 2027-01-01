@@ -1,4 +1,4 @@
-# okd/website.yaml: Application via Crossplane
+# okd/website.yaml: statische Website, Application via Crossplane
 apiVersion: experimente.metzler.systems/v1alpha1
 kind: Application
 metadata:
@@ -9,14 +9,28 @@ spec:
   image: metzler.systems/website
   tag: sha-cfefb7e
   port: 8080
-  replicas: 1
+  # Dieselben Werte wie charts/website/values.yaml, die Startseite nennt sie im Text
+  autoscaling:
+    min: 2
+    max: 10
+    targetPercent: 80
+  resources:
+    requests:
+      cpu: 25m
+      memory: 128Mi
+    limits:
+      cpu: 25m
+      memory: 128Mi
   gateway:
     enabled: true
-    host: website.experimente.apps.cl.metzler.systems
-    # false = nur die Admin-IPs (Tailscale) erreichen die Seite, siehe ip_whitelist in der Composition
-    public: false
+    host: metzler.systems
+    # www leitet nginx auf den Apex um (site/nginx/www-redirect.conf)
+    aliases:
+      - www.metzler.systems
+    # true = ohne ip_whitelist. Die Firewall des Servers laesst trotzdem nur CH und DE durch
+    public: true
   tls:
-    # echtes Cert, weil der Apex metzler.systems HSTS mit includeSubDomains sendet und Browser ein Staging-Cert sonst ablehnen
+    # DNS-01: das Cert gibt es schon, bevor der DNS-Eintrag auf OKD zeigt
     issuer: letsencrypt-dns
   # Dieselben Header wie bisher die Traefik-Middleware (charts/website/templates/middleware.yaml), als nginx add_header
   securityHeaders:

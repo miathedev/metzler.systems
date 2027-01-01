@@ -40,6 +40,9 @@ LOAD_MAX_VUS = _env_int("LOAD_MAX_VUS", 600, 1, 5000)
 # (values.k6.* -> env im Deployment).
 LOAD_K6_IMAGE = _env_str("LOAD_K6_IMAGE", "grafana/k6:2.4.0")
 LOAD_K6_CONFIGMAP = _env_str("LOAD_K6_CONFIGMAP", "load-k6")
+# User-ID des k6-Pods (12345 = USER des grafana/k6-Images). 0 = keine setzen:
+# OpenShift/OKD vergibt sie selbst und lehnt Pods mit fester ID ab.
+LOAD_K6_UID = _env_int("LOAD_K6_UID", 12345, 0, 65535)
 LOAD_K6_RESOURCES = _env_str(
     "LOAD_K6_RESOURCES",
     '{"requests":{"cpu":"100m","memory":"128Mi"},'

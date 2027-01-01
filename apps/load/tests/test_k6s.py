@@ -75,7 +75,8 @@ def test_create_run_clamps_overrides_and_annotates(monkeypatch):
         e["name"]: e["value"]
         for e in body["spec"]["template"]["spec"]["containers"][0]["env"]
     }
-    assert env["K6_DURATION"] == "600s"  # OVERRIDE_DURATION_MAX_S
+    assert not {"K6_DURATION", "K6_VUS"} & env.keys()  # wuerden K6_RATE abschalten
+    assert env["RUN_DURATION"] == "600s"  # OVERRIDE_DURATION_MAX_S
     assert env["K6_RATE"] == "2000"  # OVERRIDE_RATE_MAX
     assert body["spec"]["activeDeadlineSeconds"] == 600 + 120
     ann = body["metadata"]["annotations"]
@@ -321,3 +322,23 @@ def test_create_run_lock_prevents_parallel_double_create(monkeypatch):
         t.join()
     assert len(jobs) == 1
     assert sum(1 for r in results if r is not None) == 1
+
+
+def _security_contexts():
+    spec = k8s._job_body(60, 10, "button", None)["spec"]["template"]["spec"]
+    return spec["securityContext"], spec["containers"][0]["securityContext"]
+
+
+def test_job_runs_as_k6_user_by_default():
+    pod, container = _security_contexts()
+    assert pod["fsGroup"] == 12345
+    assert container["runAsUser"] == container["runAsGroup"] == 12345
+
+
+def test_job_leaves_user_to_the_cluster(monkeypatch):
+    monkeypatch.setattr(k8s, "LOAD_K6_UID", 0)
+    pod, container = _security_contexts()
+    assert "fsGroup" not in pod
+    assert "runAsUser" not in container
+    assert "runAsGroup" not in container
+    assert container["runAsNonRoot"] is True

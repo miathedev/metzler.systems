@@ -60,3 +60,11 @@ Create the name of the service account to use
 {{- default "default" .Values.serviceAccount.name }}
 {{- end }}
 {{- end }}
+
+{{/*
+Name der ConfigMap mit dem k6-Script. Mit Hash, weil sie immutable ist: ein
+geaendertes Script braucht einen neuen Namen, sonst scheitert das Helm-Upgrade.
+*/}}
+{{- define "load.k6ConfigMap" -}}
+{{- printf "%s-k6-%s" (include "load.fullname" .) (.Files.Get "files/loadtest.js" | sha256sum | trunc 8) }}
+{{- end }}

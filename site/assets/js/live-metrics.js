@@ -563,6 +563,14 @@ echarts.use([LineChart, GridComponent, DataZoomComponent, MarkLineComponent, Can
     }
   }
 
+  // Ohne VPA im Cluster (z.B. OKD) bleibt das VPA-Chart ausgeblendet
+  function toggleVpaPanel() {
+    var panel = vpaChartEl && vpaChartEl.closest(".lm-chart-inset");
+    if (!panel || panel.classList.contains("hidden") === !lastVpa) return;
+    panel.classList.toggle("hidden", !lastVpa);
+    if (lastVpa && charts.vpa) charts.vpa.resize();
+  }
+
   // ---- data ingestion: Poll /state -> ein Sample pro Chart ----
 
   function trim(arr, cutoff) {
@@ -596,6 +604,7 @@ echarts.use([LineChart, GridComponent, DataZoomComponent, MarkLineComponent, Can
     if (hpa) lastHpa = hpa;
     if (vpa) lastVpa = vpa;
     if (deploy) lastDeploy = deploy;
+    toggleVpaPanel();
     updateMeta(hpa, vpa, deploy);
 
     // Monotonie-Guard: ein Sample mit t <= lastT wuerde die Linien rueckwaerts
