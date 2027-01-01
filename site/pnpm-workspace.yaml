@@ -1,0 +1,3 @@
+# pnpm-workspace.yaml: pnpm-Konfiguration (ab pnpm 11 liest pnpm diese Einstellungen nicht mehr aus .npmrc).
+# hoisted, damit Hugo die Vendor-Pakete direkt unter node_modules findet.
+nodeLinker: hoisted

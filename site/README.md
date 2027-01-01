@@ -8,7 +8,7 @@ externes Theme-Modul, kein Tailwind, kein go.mod.
 
 ## Voraussetzungen
 
-- hugo (ab v0.170.0 genuegt das normale Binary, `extended` ist als Alias entfallen, bei aelteren Versionen braucht es `+extended`). Der Docker-Build pinnt HUGO_VERSION=0.170.1, siehe site/Dockerfile
+- hugo (ab v0.170.0 genuegt das normale Binary, `extended` ist als Alias entfallen, bei aelteren Versionen braucht es `+extended`). Der Docker-Build pinnt HUGO_VERSION=0.174.0, siehe site/Dockerfile
 - node + pnpm (`pnpm install` installiert `muicss` und `echarts` nach node_modules)
 
 ## Lokal entwickeln

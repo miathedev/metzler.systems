@@ -2,12 +2,12 @@
 
 # Bau Stage
 # renovate: datasource=github-releases depName=gohugoio/hugo
-ARG HUGO_VERSION=0.170.1
+ARG HUGO_VERSION=0.174.0
 # sha256 des Release-Tarballs aus hugo_<version>_checksums.txt des Releases -
 # bei einem HUGO_VERSION-Bump muss der Hash mitgezogen werden.
-ARG HUGO_SHA256=841a5462853aefc9942e4de1e8a5d75584b6a5181941e6ad3f1d745190e03cd8
+ARG HUGO_SHA256=c3367adda12042c316a01adcb5da05ad2bc1780bc8d0edb75ee825123e66146d
 
-FROM node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f AS build
+FROM node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS build
 ARG HUGO_VERSION
 ARG HUGO_SHA256
 
@@ -17,16 +17,17 @@ RUN apk add --no-cache curl tar \
  && echo "${HUGO_SHA256}  /tmp/hugo.tgz" | sha256sum -c - \
  && tar -xzf /tmp/hugo.tgz -C /usr/local/bin \
  && rm /tmp/hugo.tgz \
- && hugo version \
- && corepack enable
-# pnpm-Version kommt allein aus dem packageManager-Feld in package.json (corepack).
+ && hugo version
 
 WORKDIR /src
 # pnpm installiert die Vendor-Pakete (muicss, echarts) nach node_modules -
 # Hugo mountet daraus das CSS als Vendor-Asset und js.Build loest echarts beim
 # Bundlen auf. Kein Theme-Modul mehr, also kein go.
-COPY package.json pnpm-lock.yaml .npmrc ./
-RUN pnpm install --frozen-lockfile
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+# Node 26 bringt kein corepack mehr mit, pnpm kommt daher per npm. Die Version
+# steht weiterhin allein im packageManager-Feld in package.json.
+RUN npm install -g "$(node -p "require('./package.json').packageManager.split('+')[0]")" \
+ && pnpm install --frozen-lockfile
 
 COPY . .
 RUN pnpm run build
