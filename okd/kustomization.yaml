@@ -1,7 +1,7 @@
 # okd/kustomization.yaml: alles, was Argo CD aus diesem Repo auf OKD deployt
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
-namespace: experimente
+namespace: metzler-systems
 resources:
   - website.yaml
   - metric.yaml

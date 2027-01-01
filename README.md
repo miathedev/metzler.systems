@@ -148,7 +148,7 @@ Danach im Browser: https://metzler.systems/ (Live-Metrics-Konsole), https://metz
 
 ## Deploy auf OKD
 
-Argo CD im Repo `okd-cluster` liest den Ordner `okd/` und legt daraus drei Objekte vom Typ `Application` im Namespace `experimente` an. Die Crossplane-Composition dazu (`platform/crossplane/apis/application.yaml` in `okd-cluster`) macht daraus Deployment, Service, Ingress und HPA. Neue Image-Tags traegt die CI wie bei den Helm-Charts selbst ein.
+Argo CD im Repo `okd-cluster` liest den Ordner `okd/` und legt daraus drei Objekte vom Typ `Application` im Namespace `experimente` an. Die Crossplane-Composition dazu macht daraus Deployment, Service, Ingress und HPA. Neue Image-Tags traegt die CI wie bei den Helm-Charts selbst ein.
 
 Unterschiede zu Infomaniak: Es gibt keinen VPA (die Startseite blendet das Chart aus), die Umleitung von www macht nginx, und die Rate-Limits setzt der OKD-Router.
 

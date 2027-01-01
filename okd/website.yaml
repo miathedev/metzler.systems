@@ -3,7 +3,7 @@ apiVersion: experimente.metzler.systems/v1alpha1
 kind: Application
 metadata:
   name: website
-  namespace: experimente
+  namespace: metzler-systems
 spec:
   # Pfad hinter dem fixen Prefix ghcr.io/miathedev/ (der Prefix steht in der Composition, nicht hier)
   image: metzler.systems/website

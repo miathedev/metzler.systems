@@ -3,7 +3,7 @@ apiVersion: experimente.metzler.systems/v1alpha1
 kind: Application
 metadata:
   name: metric
-  namespace: experimente
+  namespace: metzler-systems
 spec:
   # Pfad hinter dem fixen Prefix ghcr.io/miathedev/
   image: metzler.systems/metric
@@ -11,7 +11,7 @@ spec:
   port: 8080
   replicas: 1
   probePath: /health
-  # Rechte auf die K8s-API, definiert in okd-cluster (workloads/experimente/website-rights.yaml)
+  # Rechte auf die K8s-API, definiert in okd-cluster (workloads/metzler-systems/rights.yaml)
   serviceAccount: metric
   resources:
     requests:
