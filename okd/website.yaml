@@ -7,7 +7,7 @@ metadata:
 spec:
   # Pfad hinter dem fixen Prefix ghcr.io/miathedev/ (der Prefix steht in der Composition, nicht hier)
   image: metzler.systems/website
-  tag: sha-cfefb7e
+  tag: sha-5e0c752
   port: 8080
   # Dieselben Werte wie charts/website/values.yaml, die Startseite nennt sie im Text
   autoscaling:
