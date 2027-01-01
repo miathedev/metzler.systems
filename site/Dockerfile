@@ -2,7 +2,7 @@
 
 # Bau Stage
 # renovate: datasource=github-releases depName=gohugoio/hugo
-ARG HUGO_VERSION=0.170.1
+ARG HUGO_VERSION=0.174.0
 # sha256 des Release-Tarballs aus hugo_<version>_checksums.txt des Releases -
 # bei einem HUGO_VERSION-Bump muss der Hash mitgezogen werden.
 ARG HUGO_SHA256=841a5462853aefc9942e4de1e8a5d75584b6a5181941e6ad3f1d745190e03cd8
