@@ -2,7 +2,7 @@
   "name": "metzler-systems-site",
   "version": "1.0.0",
   "private": true,
-  "packageManager": "pnpm@10.14.0",
+  "packageManager": "pnpm@10.34.10",
   "description": "Statische Hugo-Site metzler.systems, eigenes Theme auf MUI CSS (muicss) ohne Tailwind",
   "scripts": {
     "dev": "hugo server --disableFastRender",
