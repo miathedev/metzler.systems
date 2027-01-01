@@ -61,6 +61,13 @@
       "minimumReleaseAge": "14 days",
       "commitMessageTopic": "terraform",
       "automerge": false
+    },
+    {
+      "description": "Eigene Images: Tags setzt die CI bei jedem Build selbst (bump-tag in .github/workflows)",
+      "matchPackageNames": [
+        "ghcr.io/miathedev/metzler.systems/**"
+      ],
+      "enabled": false
     }
   ]
 }
