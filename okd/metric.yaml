@@ -7,7 +7,7 @@ metadata:
 spec:
   # Pfad hinter dem fixen Prefix ghcr.io/miathedev/
   image: metzler.systems/metric
-  tag: sha-ca26c42
+  tag: sha-374397c
   port: 8080
   replicas: 1
   probePath: /health
