@@ -528,9 +528,9 @@ coverage[toml]==7.17.4 \
     --hash=sha256:f4a24adfff26121274362da90f88402fd335629f39cfe4066a58ba4cab075583 \
     --hash=sha256:fce18eccf5dd137290341d64bbfdb8002db2c76f6c69f3e38fc1391dbb6b975d
     # via pytest-cov
-durationpy==0.11 \
-    --hash=sha256:181898e1ae282e288f0a2291829656bf1b6b3aadf30a97993b85db4943642905 \
-    --hash=sha256:a739fe2b8972c250ff72f8e2c488d18cf25f7b852f49ee76048775d5171df30c
+durationpy==0.12 \
+    --hash=sha256:03e8223034b4a874c1c0022672aead4e6d7ed792bb418be3c5616f6494eb14cc \
+    --hash=sha256:a102cfd01a9881dc2c9c91c061e9ad22953623ddc95c329d837a44e0c335e796
     # via
     #   -r requirements.txt
     #   kubernetes
