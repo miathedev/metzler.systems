@@ -1,0 +1,27 @@
+# okd/website.yaml: Application via Crossplane
+apiVersion: experimente.metzler.systems/v1alpha1
+kind: Application
+metadata:
+  name: website
+  namespace: experimente
+spec:
+  # Pfad hinter dem fixen Prefix ghcr.io/miathedev/ (der Prefix steht in der Composition, nicht hier)
+  image: metzler.systems/website
+  tag: sha-9a2e60e
+  port: 8080
+  replicas: 1
+  gateway:
+    enabled: true
+    host: website.experimente.apps.cl.metzler.systems
+    # false = nur die Admin-IPs (Tailscale) erreichen die Seite, siehe ip_whitelist in der Composition
+    public: false
+  tls:
+    # echtes Cert, weil der Apex metzler.systems HSTS mit includeSubDomains sendet und Browser ein Staging-Cert sonst ablehnen
+    issuer: letsencrypt-dns
+  # Dieselben Header wie bisher die Traefik-Middleware (charts/website/templates/middleware.yaml), als nginx add_header
+  securityHeaders:
+    Strict-Transport-Security: "max-age=31536000; includeSubDomains"
+    X-Content-Type-Options: "nosniff"
+    Referrer-Policy: "no-referrer"
+    X-Frame-Options: "DENY"
+    Content-Security-Policy: "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-src https://bandcamp.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"

@@ -176,9 +176,11 @@ jobs:
           # Chart-Version mitbumpen: helm-controller cacht Charts am Version-String
           # und wuerde sonst trotz neuem values.yaml-Tag das alte Chart deployen.
           yq -i ".version = \"0.3.${{ github.run_number }}\"" charts/website/Chart.yaml
+          # OKD-Instanz (experimente, Crossplane) zieht denselben Tag, sonst haengt sie auf einem alten Image fest
+          yq -i ".spec.tag = \"sha-${SHORT_SHA}\"" okd/website.yaml
           git config user.name "github-actions[bot]"
           # https://github.com/orgs/community/discussions/26560
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add charts/website/values.yaml charts/website/Chart.yaml
+          git add charts/website/values.yaml charts/website/Chart.yaml okd/website.yaml
           git commit -m "Chore(website): image auf ${{ github.sha }} [skip ci]" || echo "tag bereits aktuell, nichts zu committen"
           git push
