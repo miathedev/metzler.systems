@@ -29,7 +29,7 @@ spec:
     # Der Router entfernt den Pfad, die App sieht nur /health, /status
     path: /api/load
     public: true
-    # Anfragen pro IP in 3 Sekunden
+    # Anfragen pro IP in 10 Sekunden
     rateLimit: 30
   tls:
     issuer: letsencrypt-dns
