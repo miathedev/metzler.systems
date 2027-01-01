@@ -7,7 +7,7 @@ metadata:
 spec:
   # Pfad hinter dem fixen Prefix ghcr.io/miathedev/ (der Prefix steht in der Composition, nicht hier)
   image: metzler.systems/website
-  tag: sha-9a2e60e
+  tag: sha-cfefb7e
   port: 8080
   replicas: 1
   gateway:
