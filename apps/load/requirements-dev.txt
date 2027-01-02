@@ -1369,9 +1369,9 @@ uvicorn==0.58.0 \
     --hash=sha256:438461e63406d4d7688c70cfe5b83ac9bbb3dae0554e653fe4d154c64665603e \
     --hash=sha256:fa388b2da85283ab6fe2d656cff2c5e067c510b10db907ef71b5903deca4c62f
     # via -r requirements.txt
-vulture==2.17 \
-    --hash=sha256:46e17380ff394ab343fe052a8740a8996725860aae8a48ec0619c8bcf00e3395 \
-    --hash=sha256:b4356e4971ee408a90dfb201cdc7d37b2147d44df81812bf87bd09f68d626864
+vulture==2.18 \
+    --hash=sha256:98307ddb3bdc67156fcd524aed763d74c7f1ca8d3972cf424274f965cdc76454 \
+    --hash=sha256:988d5b6c77ecc6260ac4f344cb287358a4f3099fe058485b8c91ed9839729509
     # via
     #   -c requirements-dev.txt
     #   -r requirements-dev.in
